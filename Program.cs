@@ -30,7 +30,8 @@ public static class Program {
 
 			Raylib.EndMode3D();
 
-			Raylib.DrawText("Hi!", 10, 10, 20, Color.Black);
+			Raylib.DrawText($"Current block: {Texture.atlas[Texture.CurrentBlock]}",
+				10, 10, 20, Color.Black);
 			Raylib.DrawFPS(10, 30);
 			Raylib.EndDrawing();
 		}
