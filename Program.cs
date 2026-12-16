@@ -30,6 +30,12 @@ public static class Program {
 
 			Raylib.EndMode3D();
 
+			Vector2 huj = Raylib.GetMousePosition();
+			Raylib.DrawTexture(Texture.crosshair,
+			(int)huj.X - Texture.crosshair.Width/2,
+			(int)huj.Y - Texture.crosshair.Height/2,
+			Color.White);
+
 			Raylib.DrawText($"Current block: {Texture.atlas[Texture.CurrentBlock]}",
 				10, 10, 20, Color.Black);
 			Raylib.DrawFPS(10, 30);

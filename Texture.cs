@@ -7,10 +7,15 @@ public static class Texture {
 	public static Texture2D[] map = new Texture2D[69]; // max txts for testing
 	private static bool[] loaded = new bool[69];
 	public static String[] atlas = new String[70];
+	public static Texture2D crosshair;
 
 	public static int CurrentBlock = 0;
 	
 	public static void Init() {
+		// crosshair n other useless shit will go here.
+		crosshair = Raylib.LoadTexture("./txt/crosshair.png");
+		
+		// txts
 		atlas[69] = "NIL";
 		map[0] = Raylib.LoadTexture("./txt/grass.png"); loaded[0] = true;
 		atlas[0] = "Grass";
@@ -22,5 +27,7 @@ public static class Texture {
 		for(int i = 0; i < map.Length; i++)
 			if (loaded[i])
 				Raylib.UnloadTexture(map[i]);
+		
+		Raylib.UnloadTexture(crosshair);
 	}
 }
