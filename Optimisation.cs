@@ -5,17 +5,17 @@ using static System.Console;
 namespace tinycube;
 // I need to rename this class and file lol
 public static class OptimFuncs {
-	public static Block?[,,] world = new Block[128, 128, 128];
-	public static int[,,] WorldData = new int[128, 128, 128];
+	public static Block?[,,] world = new Block[64, 64, 64];
+	public static int[,,] WorldData = new int[64, 64, 64];
 
 	public static void InitWorld(int maxx, int maxy, int maxz) {
 		if (maxx > 64 && maxy > 64 && maxz > 64) {
 			WriteLine("WORLD SIZE TOO BIG!\nMax world size: 64x64x64");
 			return;
 		}
-		for(int x = 0; x < 128; x++)
-                for(int y = 0; y < 128; y++)
-                for(int z = 0; z < 128; z++) {
+		for(int x = 0; x < 64; x++)
+                for(int y = 0; y < 64; y++)
+                for(int z = 0; z < 64; z++) {
                         WorldData[x, y, z] = 69;
                 }
 
@@ -48,7 +48,7 @@ public static class OptimFuncs {
 	}
 
 	public static void UpdateSingle(int ax, int ay, int az, int maxx, int maxy, int maxz) {
-	if (ax < 0 || ax >= 128 || ay < 0 || ay >= 128 || az < 0 || az >= 128) return;
+	if (ax < 0 || ax >= 64 || ay < 0 || ay >= 64 || az < 0 || az >= 64) return;
 	if (WorldData[ax, ay, az] == 69) return; // empty cell, nothing to show
 
  	int left  = (ax - 1 >= 0) ? WorldData[ax - 1, ay, az] : 69;
