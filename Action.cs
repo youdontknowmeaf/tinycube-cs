@@ -36,4 +36,12 @@ public static void scan_actions(int hitX, int hitY, int hitZ, int placeX, int pl
 	}
 
 	}
+
+public static bool scan_key_menu() {
+	if (Raylib.IsKeyPressed(KeyboardKey.F3)) {
+		Raylib.DisableCursor();
+		return !Menu.menu;	
+	}
+	return Menu.menu;
+}
 }

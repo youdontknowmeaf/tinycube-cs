@@ -5,15 +5,21 @@ namespace tinycube;
 
 public static class Program {
 	private const int WORLD_SIZE = 10;
-
 	public static void Main() {
 		
 		Raylib.InitWindow(1280, 720, "TinyCube");
+		//Raylib.InitWindow(1920, 1080, "TinyCube");
+		//Raylib.InitWindow(2200, 1500, "Tinycube");
 		Raylib.SetTargetFPS(1024);
+		
+		Raylib.SetWindowState(ConfigFlags.ResizableWindow);
 
 		Texture.Init();
 		Block.InitDefaultCubeModel();
 		
+		Menu.Init();
+		Menu.SetMenuFontSize(1.5f);
+
 		OptimFuncs.InitWorld(WORLD_SIZE, WORLD_SIZE, WORLD_SIZE);
 		OptimFuncs.ScanAllWorld(WORLD_SIZE, WORLD_SIZE, WORLD_SIZE);
 		Player.Init();
@@ -21,7 +27,8 @@ public static class Program {
 		while (!Raylib.WindowShouldClose()) {
 			Raylib.BeginDrawing();
 			Raylib.ClearBackground(Color.RayWhite);
-			Player.Update();
+			if (!Menu.menu) Player.Update();
+			Menu.menu = Actions.scan_key_menu();
 			Raylib.BeginMode3D(Player.Camera);
 				OptimFuncs.DrawWorld(128, 128, 128);
 
@@ -35,14 +42,19 @@ public static class Program {
 			(int)huj.X - Texture.crosshair.Width/2,
 			(int)huj.Y - Texture.crosshair.Height/2,
 			Color.White);
+						
+			if(Menu.menu) Menu.Update();
 
 			Raylib.DrawText($"Current block: {Texture.atlas[Texture.CurrentBlock]}",
-				10, 10, 20, Color.Black);
+				10, 10, 
+				(int)(Math.Min(Raylib.GetScreenWidth(), Raylib.GetScreenHeight()) * 0.03f),
+				Color.Black);
 			Raylib.DrawFPS(10, 30);
 			Raylib.EndDrawing();
 		}
                 Block.Unload();
 		Texture.Uninit();
+		Menu.Uninit();
 		Raylib.CloseWindow();
 	}
 }

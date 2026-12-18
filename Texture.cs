@@ -21,6 +21,12 @@ public static class Texture {
 		atlas[0] = "Grass";
 		map[1] = Raylib.LoadTexture("./txt/cobblestone.png"); loaded[1] = true;
 		atlas[1] = "Stone";
+		map[2] = Raylib.LoadTexture("./txt/planks.png"); loaded[2] = true;
+		atlas[2] = "Planks";
+		map[3] = Raylib.LoadTexture("./txt/bricks.png"); loaded[3] = true;
+		atlas[3] = "Bricks";
+		map[4] = Raylib.LoadTexture("./txt/snow.png"); loaded[4] = true;
+		atlas[4] = "Snow";
 	}
 
 	public static void Uninit() {
