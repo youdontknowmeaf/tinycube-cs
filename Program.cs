@@ -30,7 +30,8 @@ public static class Program {
 			if (!Menu.menu) Player.Update();
 			Menu.menu = Actions.scan_key_menu();
 			Raylib.BeginMode3D(Player.Camera);
-				OptimFuncs.DrawWorld(128, 128, 128);
+				// OptimFuncs.DrawWorld(128, 128, 128);
+OptimFuncs.DrawWorld(OptimFuncs.world.GetLength(0), OptimFuncs.world.GetLength(1), OptimFuncs.world.GetLength(2)); // tmp fix proposed by smn
 
 				Render.DrawOutline(0.0f, 0.0f, 0.0f, Color.DarkGray);
 				Raylib.DrawGrid(WORLD_SIZE, 1.0f);
