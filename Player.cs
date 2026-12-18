@@ -61,7 +61,7 @@ private static float raystep = 0.2f;
 			int z = (int)MathF.Floor(RayPos.Z);
 
 			if (x != lastX || y != lastY || z != lastZ) {
-				if (x >= 0 && x < 128 && y >= 0 && y < 128 && z >= 0 && z < 128) {
+				if (x >= 0 && x < 64 && y >= 0 && y < 64 && z >= 0 && z < 128) {
 					if (OptimFuncs.WorldData[x, y, z] != 69) {
 						hit = true;
 						hitX = x; hitY = y; hitZ = z;
