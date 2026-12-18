@@ -11,11 +11,11 @@ public static void scan_actions(int hitX, int hitY, int hitZ, int placeX, int pl
                                 if (OptimFuncs.world[hitX, hitY, hitZ] != null) {
                                         OptimFuncs.world[hitX, hitY, hitZ].visible = false;
                                 }
-                                OptimFuncs.ScanNeighbours(hitX, hitY, hitZ, 128, 128, 128);
+                                OptimFuncs.ScanNeighbours(hitX, hitY, hitZ, 64, 64, 64);
 				OptimFuncs.world[hitX, hitY, hitZ] = null;
                         }
         if (Raylib.IsMouseButtonPressed(MouseButton.Right)) {
-				if (placeX >= 0 && placeX < 128 && placeY >= 0 && placeY < 128 && placeZ >= 0 && placeZ < 128) {
+				if (placeX >= 0 && placeX < 64 && placeY >= 0 && placeY < 64 && placeZ >= 0 && placeZ < 64) {
 					OptimFuncs.WorldData[placeX, placeY, placeZ] = Texture.CurrentBlock;
 					if (OptimFuncs.world[placeX, placeY, placeZ] == null) {
 						OptimFuncs.world[placeX, placeY, placeZ] = new Block(
@@ -24,7 +24,7 @@ public static void scan_actions(int hitX, int hitY, int hitZ, int placeX, int pl
 						OptimFuncs.world[placeX, placeY, placeZ]!.Init();
 					}
 					OptimFuncs.world[placeX, placeY, placeZ]!.visible = true;
-					OptimFuncs.ScanNeighbours(placeX, placeY, placeZ, 128, 128, 128);
+					OptimFuncs.ScanNeighbours(placeX, placeY, placeZ, 64, 64, 64);
 				}
                         }
 
