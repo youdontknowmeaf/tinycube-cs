@@ -12,6 +12,7 @@ public static class Texture {
 	public static int CurrentBlock = 0;
 	
 	public static void Init() {
+Directory.SetCurrentDirectory(AppContext.BaseDirectory); //fix
 		// crosshair n other useless shit will go here.
 		crosshair = Raylib.LoadTexture("./txt/crosshair.png");
 		
