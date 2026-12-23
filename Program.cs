@@ -46,11 +46,10 @@ OptimFuncs.DrawWorld(OptimFuncs.world.GetLength(0), OptimFuncs.world.GetLength(1
 						
 			if(Menu.menu) Menu.Update();
 
-			Raylib.DrawText($"Current block: {Texture.atlas[Texture.CurrentBlock]}",
+			Raylib.DrawText($"Current block: {Texture.atlas[Texture.CurrentBlock]}\nFPS: {Raylib.GetFPS()}",
 				10, 10, 
 				(int)(Math.Min(Raylib.GetScreenWidth(), Raylib.GetScreenHeight()) * 0.03f),
 				Color.Black);
-			Raylib.DrawFPS(10, 30);
 			Raylib.EndDrawing();
 		}
                 Block.Unload();
