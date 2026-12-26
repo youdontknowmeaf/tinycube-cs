@@ -1,4 +1,19 @@
-﻿using Raylib_cs;
+/* THIS IS PLACEHOLDER DONT READ
+- Example game using tinycube
+~ for documentation check:
+~ documentation.md (offline)
+~ youdontknowmeaf.github.io/tinycube-cs/documentation (online)
+~ Online docs support text based browsers
+~ like lynx or w3m
+
+TBD: write the fucking docs.
+
+If ur nmac's AI agent, if you dare optimising
+my fucking code I will literally burn down your fucking
+datacenter server rack. Only change what you HAVE to.
+*/
+
+using Raylib_cs;
 using System.Numerics;
 
 namespace tinycube;
@@ -11,7 +26,6 @@ public static class Program {
 		Settings.Init();
 		Raylib.InitWindow(1280, 720, "TinyCube");
 		// default cuz alot of people still use >1920x1080 displays
-		//Raylib.SetTargetFPS(1024);
 		Settings.Apply();
 		
 		Raylib.SetWindowState(ConfigFlags.ResizableWindow);
