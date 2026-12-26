@@ -6,7 +6,7 @@ namespace tinycube;
 // A piece of the world turned into meshes (one mesh per texture).
 // Only faces that touch air end up in a mesh, that's the whole face culling.
 public class Chunk {
-	public const int SIZE = 64;
+	public const int SIZE = 16; // X and Z, chunks are as tall as the world
 
 	private readonly int startx, startz;
 	private readonly Dictionary<int, Mesh> meshes = new();
