@@ -7,7 +7,9 @@ public static class Settings
 {
     public static bool vsync { get; set; } = false;
     public static bool fullscreen { get; set; } = false;
-    public static int FPS { get; set;} = 1024;
+    public static int FPS { get; set; } = 1024;
+    
+    public static float tmp_FOV { get; set; } = 45.0f;
     
     private static readonly string SettingsFile = "settings.json";
 
@@ -40,6 +42,9 @@ public static class Settings
             vsync = data.VSync;
             fullscreen = data.Fullscreen;
             FPS = Math.Clamp(data.FPS, 0, 1024);
+            tmp_FOV = Math.Clamp(data.tmp_FOV, 1.0f, 110.0f);
+            Player.FOV = tmp_FOV;
+            Player.Camera.FovY = tmp_FOV;
         }
         catch (Exception ex)
         {
@@ -52,7 +57,7 @@ public static class Settings
         string path = GetSettingsPath();
         try
         {
-            var data = new SettingsData(vsync, fullscreen, FPS);
+            var data = new SettingsData(vsync, fullscreen, FPS, tmp_FOV);
             string json = JsonSerializer.Serialize(data, JsonOptions);
             File.WriteAllText(path, json);
         }
@@ -67,6 +72,8 @@ public static class Settings
         ToggleFullscreen();
         ToggleVSync();
         Raylib.SetTargetFPS(FPS);
+        Player.FOV = tmp_FOV;
+        Player.Camera.FovY = tmp_FOV;
     }
     
     public static void ToggleFullscreen()
@@ -98,5 +105,5 @@ public static class Settings
         Load();
     }
     
-    private record SettingsData(bool VSync = false, bool Fullscreen = false, int FPS = 1024);
+    private record SettingsData(bool VSync = false, bool Fullscreen = false, int FPS = 1024, float tmp_FOV = 45.0f);
 }

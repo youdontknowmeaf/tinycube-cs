@@ -11,6 +11,8 @@ public static class Menu {
 	private static int tmp_fps = Settings.FPS;
 	private static bool tmp_vsync = Settings.vsync;
 	private static bool tmp_fullscreen = Settings.fullscreen;
+
+	private static float tmp_fov = Player.FOV;
 		
 	public static void Init() {
 		rlImGui.Setup(true);
@@ -36,10 +38,24 @@ public static class Menu {
 		rlImGui.End();
 	}
 
+	private static string funfov(float f)
+	{
+		if (f < 105)
+			return f.ToString();
+		else
+			return "Quake pro";
+	}
+	
 	public static void SettingsMenuUpdate()
 	{
 		rlImGui.Begin();
 			ImGui.Text("Settings:");
+			ImGui.Separator();
+			ImGui.Text("Game");
+			ImGui.Separator();
+			ImGui.SliderFloat("FOV", ref tmp_fov, 1.0f, 110.0f, funfov(tmp_fov));
+			ImGui.Separator();
+			ImGui.Text("Application");
 			ImGui.Separator();
 			ImGui.Text("VSync");
 			if(ImGui.RadioButton("True", tmp_vsync)) tmp_vsync = true;
@@ -59,6 +75,7 @@ public static class Menu {
 				Settings.vsync = tmp_vsync;
 				Settings.fullscreen = tmp_fullscreen;
 				Settings.FPS = tmp_fps;
+				Settings.tmp_FOV = tmp_fov;
 				Settings.Save();
 			}
 			ImGui.SameLine();
@@ -67,6 +84,7 @@ public static class Menu {
 				Settings.vsync = tmp_vsync;
 				Settings.fullscreen = tmp_fullscreen;
 				Settings.FPS = tmp_fps;
+				Settings.tmp_FOV = tmp_fov;
 				Settings.Apply();
 			}
 		rlImGui.End();

@@ -6,6 +6,7 @@ obj
 *.zip
 distrib
 obj
+out
 imgui.ini
 txt
 .idea
