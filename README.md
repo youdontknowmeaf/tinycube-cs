@@ -25,7 +25,7 @@ The engine works by wrapping Raylib's functions into helpers and adding things l
 - **World gen** > Makes a height map out of perlin noise and fills it with stone, with grass on top (or snow if it is high enough). The world is 128x64x128 and diffrent on every start.
 - **Face culling** > Only block faces that touch air are put in the mesh. Placing or destroying a block rebuilds its chunk.
 - **Chunks** > The world is split into 16x16 chunks (as tall as the world), each with its own meshes, so changing a block doesn't rebuild everything.
-- **Player** > Raylib's FPS camera + space/shift for alternating height. Can move around, place and destroy blocks.
+- **Player** > Raylib's Pro camera (UpdateCameraPro) + space/shift for alternating height. Can move around, place and destroy blocks.
 - **Textures** > All textures are loaded on start in a array called map and checks their 'loaded' bool to true. (I plan to make the textures not mandatory)
 - **Cubes** > Cubes are just numbers in WorldData telling which texture they use. eg. if the number is 0 - they will use map[0], if it is 1 their texture will be map[1]. 69 means air.
 - **Menu and info class** > Menu is activated by pressing F3 and allows player to change current block. It also displays info from info class such as currently used license, list of programmers, etc.

@@ -14,7 +14,9 @@ private static float targety = 0;
 private static float targetz = 0;
 private static Vector2 MouseDelta = Raylib.GetMouseDelta();
 public static Camera3D Camera; // Nvm
-private static float cspeed = 2.0f;
+private static float cspeed = 2.0f; // up/down
+private static float walkspeed = 5.4f;
+private static float sensitivity = 0.17f; // degrees per pixel
 
 private static float reach = 10.0f; // self explanatory tbh
 private static float raystep = 0.2f;
@@ -34,18 +36,20 @@ private static float raystep = 0.2f;
                 };
 	}
 
+	private static int Axis(KeyboardKey plus, KeyboardKey minus) {
+		return (Raylib.IsKeyDown(plus) ? 1 : 0) - (Raylib.IsKeyDown(minus) ? 1 : 0);
+	}
+
 	public static void Update() {
 		MouseDelta = Raylib.GetMouseDelta();
-		Raylib.UpdateCamera(ref Camera, CameraMode.FirstPerson);
-		float speed = cspeed * Raylib.GetFrameTime();	
-		if (Raylib.IsKeyDown(KeyboardKey.Space)) {
-			Camera.Position = new Vector3(Camera.Position.X, Camera.Position.Y + speed, Camera.Position.Z);
-			Camera.Target = new Vector3(Camera.Target.X, Camera.Target.Y + speed, Camera.Target.Z);
-		}
-		if (Raylib.IsKeyDown(KeyboardKey.LeftShift)) {
-			Camera.Position = new Vector3(Camera.Position.X, Camera.Position.Y - speed, Camera.Position.Z);
-			Camera.Target = new Vector3(Camera.Target.X, Camera.Target.Y - speed, Camera.Target.Z);
-		}
+		float dt = Raylib.GetFrameTime();
+		// X - forward, Y - right, Z - up
+		Vector3 move = new Vector3(
+			Axis(KeyboardKey.W, KeyboardKey.S) * walkspeed,
+			Axis(KeyboardKey.D, KeyboardKey.A) * walkspeed,
+			Axis(KeyboardKey.Space, KeyboardKey.LeftShift) * cspeed) * dt;
+		Vector3 look = new Vector3(MouseDelta * sensitivity, 0.0f); // Z is the tilt, always 0
+		Raylib.UpdateCameraPro(ref Camera, move, look, 0.0f);
 
 		Raylib.SetMousePosition(Raylib.GetScreenWidth()/2, Raylib.GetScreenHeight()/2);
 
