@@ -21,7 +21,7 @@ void Check(string name, int area, int rects) {
 	Console.WriteLine($"OK {name}");
 }
 
-void Fill(int minx, int maxx, int id) {
+void Fill(int minx, int maxx, byte id) {
 	for(int x = minx; x <= maxx; x++)
 	for(int y = 0; y < 3; y++)
 	for(int z = 0; z < 3; z++)
@@ -50,7 +50,7 @@ var random = new Random(1);
 for(int x = 0; x < WorldManage.SIZE; x++)
 for(int y = 0; y < WorldManage.HEIGHT; y++)
 for(int z = 0; z < WorldManage.SIZE; z++)
-	WorldManage.WorldData[x, y, z] = random.Next(2) == 0 ? WorldManage.AIR : random.Next(2);
+	WorldManage.WorldData[x, y, z] = (byte)(random.Next(2) == 0 ? WorldManage.AIR : random.Next(2));
 int expected = 0;
 for(int x = 0; x < WorldManage.SIZE; x++)
 for(int y = 0; y < WorldManage.HEIGHT; y++)

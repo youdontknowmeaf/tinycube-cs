@@ -1,5 +1,6 @@
 using Raylib_cs;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace tinycube;
@@ -38,7 +39,7 @@ public class Chunk {
 	// Indexed by axis: 0 - X, 1 - Y, 2 - Z
 	private static readonly int[] Size = { SIZE, WorldManage.HEIGHT, SIZE };
 	private static readonly int[] Stride = { WorldManage.HEIGHT * WorldManage.SIZE, WorldManage.SIZE, 1 }; // distance between neighbours in WorldData
-	private static readonly int[] layer = new int[SIZE * WorldManage.HEIGHT]; // reused by every rebuild
+	private static readonly byte[] layer = new byte[SIZE * WorldManage.HEIGHT]; // reused by every rebuild
 
 	private static int Axis(Vector3 v) {
 		return v.X != 0 ? 0 : v.Y != 0 ? 1 : 2;
@@ -58,7 +59,7 @@ public class Chunk {
 
 				for(int y = 0; y < height; y++)
 				for(int x = 0; x < width; x++) {
-					int id = layer[y * width + x];
+					byte id = layer[y * width + x];
 					if (id == WorldManage.AIR) continue;
 					int w = 1, h = 1;
 					while (x + w < width && layer[y * width + x + w] == id) w++;
@@ -79,6 +80,8 @@ public class Chunk {
 	}
 
 	// Fills layer with ids of blocks visible from the given side, AIR where there is nothing to see
+	// AggressiveOptimization: .NET would start with a slow version of it, right when the whole world is being built
+	[MethodImpl(MethodImplOptions.AggressiveOptimization)]
 	private static bool FindFaces(Vector3 start, Vector3 side, int depth, int right, int up, int d) {
 		var world = MemoryMarshal.CreateReadOnlySpan(ref WorldManage.WorldData[0, 0, 0], WorldManage.WorldData.Length);
 		Vector3 first = start;
@@ -87,15 +90,18 @@ public class Chunk {
 		Vector3 next = first + side;
 		bool worldedge = !WorldManage.InWorld((int)next.X, (int)next.Y, (int)next.Z);
 		int neighbour = (int)side[depth] * Stride[depth];
+		int width = Size[right], height = Size[up], stride = Stride[right];
 		bool found = false;
 		int i = 0;
-		for(int y = 0; y < Size[up]; y++) {
+		for(int y = 0; y < height; y++) {
 			int block = origin + y * Stride[up];
-			for(int x = 0; x < Size[right]; x++, block += Stride[right]) {
-				int id = world[block];
-				if (id != WorldManage.AIR && !worldedge && world[block + neighbour] != WorldManage.AIR) id = WorldManage.AIR;
+			for(int x = 0; x < width; x++, block += stride) {
+				byte id = world[block];
+				if (id != WorldManage.AIR) {
+					if (!worldedge && world[block + neighbour] != WorldManage.AIR) id = WorldManage.AIR;
+					else found = true;
+				}
 				layer[i++] = id;
-				found |= id != WorldManage.AIR;
 			}
 		}
 		return found;

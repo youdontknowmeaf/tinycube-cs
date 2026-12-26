@@ -8,7 +8,7 @@ public static class WorldManage {
 	public const int AIR = 69;
 	private const int SNOW_HEIGHT = 34;
 
-	public static int[,,] WorldData = new int[SIZE, HEIGHT, SIZE];
+	public static byte[,,] WorldData = new byte[SIZE, HEIGHT, SIZE];
 	private static Chunk[,] chunks = new Chunk[CHUNKS, CHUNKS];
 
 	// Makes hills out of perlin noise, diffrent ones on every start
@@ -23,7 +23,7 @@ public static class WorldManage {
 				else if (y < top)
 					WorldData[x, y, z] = 1;
 				else
-					WorldData[x, y, z] = top >= SNOW_HEIGHT ? 4 : 0; // a neat layer of grass indeed
+					WorldData[x, y, z] = (byte)(top >= SNOW_HEIGHT ? 4 : 0); // a neat layer of grass indeed
 			}
 		}
 		Raylib.UnloadImage(noise);
@@ -67,7 +67,7 @@ public static class WorldManage {
 
 	public static void SetBlock(int x, int y, int z, int id) {
 		if (!InWorld(x, y, z)) return;
-		WorldData[x, y, z] = id;
+		WorldData[x, y, z] = (byte)id;
 		int cx = x / Chunk.SIZE, cz = z / Chunk.SIZE;
 		chunks[cx, cz].Rebuild();
 		// A block on the chunk's edge also changes faces of the chunk next to it
