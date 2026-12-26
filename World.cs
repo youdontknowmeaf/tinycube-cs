@@ -122,6 +122,23 @@ public class Chunk {
 		}
 	}
 
+	// Is any part of the chunk on the screen? viewprojection is what turns world positions into screen ones
+	public bool Visible(Matrix4x4 viewprojection) {
+		Matrix4x4 m = viewprojection;
+		Vector4 x = new(m.M11, m.M12, m.M13, m.M14), y = new(m.M21, m.M22, m.M23, m.M24);
+		Vector4 z = new(m.M31, m.M32, m.M33, m.M34), w = new(m.M41, m.M42, m.M43, m.M44);
+		// Left, right, bottom, top and near side of the view, positive = inside
+		return Inside(w + x) && Inside(w - x) && Inside(w + y) && Inside(w - y) && Inside(w + z);
+	}
+
+	// Checks only the corner that is the furthest inside
+	private bool Inside(Vector4 plane) {
+		return plane.X * (plane.X > 0 ? startx + SIZE : startx)
+			+ plane.Y * (plane.Y > 0 ? WorldManage.HEIGHT : 0)
+			+ plane.Z * (plane.Z > 0 ? startz + SIZE : startz)
+			+ plane.W >= 0;
+	}
+
 	public void Draw() {
 		foreach (var (id, mesh) in meshes) {
 			unsafe {

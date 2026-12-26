@@ -24,7 +24,8 @@ Expect a lot of changes if you decide to use it.
 The engine works by wrapping Raylib's functions into helpers and adding things like texture management by myself so I don't want to call it just a wrapper.
 - **World gen** > Makes a height map out of perlin noise and fills it with stone, with grass on top (or snow if it is high enough). The world is 128x64x128 and diffrent on every start.
 - **Face culling** > Only block faces that touch air are put in the mesh. Placing or destroying a block rebuilds its chunk.
-- **Chunks** > The world is split into 16x16 chunks (as tall as the world), each with its own meshes, so changing a block doesn't rebuild everything.
+- **Greedy meshing** > Neighbouring faces with the same texture are merged into one big rectangle with the texture repeating on it, so there is a lot less to draw.
+- **Chunks** > The world is split into 16x16 chunks (as tall as the world), each with its own meshes, so changing a block doesn't rebuild everything. Chunks that are not on the screen are not drawn.
 - **Player** > Raylib's Pro camera (UpdateCameraPro) + space/shift for alternating height. F3 switches between flying and walking (gravity, collisions, space to jump). Can move around, place and destroy blocks.
 - **Textures** > All textures are loaded on start in a array called map and checks their 'loaded' bool to true. (I plan to make the textures not mandatory)
 - **Cubes** > Cubes are just numbers in WorldData telling which texture they use. eg. if the number is 0 - they will use map[0], if it is 1 their texture will be map[1]. 69 means air.

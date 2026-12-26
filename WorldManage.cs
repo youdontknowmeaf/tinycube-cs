@@ -1,4 +1,5 @@
 using Raylib_cs;
+using System.Numerics;
 
 namespace tinycube;
 public static class WorldManage { 
@@ -40,8 +41,10 @@ public static class WorldManage {
 	}
 
 	public static void DrawWorld() {
+		// Skip chunks that are not on the screen
+		Matrix4x4 viewprojection = Rlgl.GetMatrixProjection() * Rlgl.GetMatrixModelview();
 		foreach (Chunk chunk in chunks)
-			chunk.Draw();
+			if (chunk.Visible(viewprojection)) chunk.Draw();
 	}
 
 	public static void Unload() {
