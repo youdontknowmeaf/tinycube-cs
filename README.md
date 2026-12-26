@@ -27,24 +27,36 @@ The engine works by wrapping Raylib's functions into helpers and adding things l
 - **Greedy meshing** > Neighbouring faces with the same texture are merged into one big rectangle with the texture repeating on it, so there is a lot less to draw.
 - **Chunks** > The world is split into 16x16 chunks (as tall as the world), each with its own meshes, so changing a block doesn't rebuild everything. Chunks that are not on the screen are not drawn.
 - **Player** > Raylib's Pro camera (UpdateCameraPro) + space/shift for alternating height. F3 switches between flying and walking (gravity, collisions, space to jump). Can move around, place and destroy blocks.
-- **Textures** > All textures are loaded on start in a array called map and checks their 'loaded' bool to true. (I plan to make the textures not mandatory)
+- **Textures** > All textures are loaded on start in a array called map and checks their 'loaded' bool to true. Missing ones are downloaded on start (see Textures below), without internet you get plain colors instead.
 - **Cubes** > Cubes are just numbers in WorldData telling which texture they use. eg. if the number is 0 - they will use map[0], if it is 1 their texture will be map[1]. 69 means air.
 - **Menu and info class** > Menu is activated by pressing O and allows player to change current block. It also displays info from info class such as currently used license, list of programmers, etc.
 
 That's about it for now, I want to add more textures and functions especially regarding player. I also want to add the ability to edit the game's/engine's settings with a .yaml/.toml/.json so creating games is easier + modding and user's customisation should be easier (no need to recompile). I try to make the engine as modular as possible so you can replace some files 'n' shit to kinda have modding support but I work on this in my free time so the progress goes like blood from nose lol.
 
 # FAQ
-- **Why no official minecraft textures like ClassiCube?**
-- Bundling these is illegal, if you hate my handdrawn textures then you can make your own texture pack (scroll down).
+- **Where do the textures come from?**
+- Bundling official minecraft textures is illegal, so just like ClassiCube the game downloads them from Mojang's server on first start. If you hate them you can make your own texture pack (scroll down).
 - **Why dotnet 8?**
 - I started using .NET 8 when I was starting out with C# so it was just kinda installed on my system, also dotnet runtime is backward compatible.
 
 # Textures
-To avoid copyright strikes from daddy MS I drew my own textures inspired by MC Classic textures. [Here](https://minecraft.fandom.com/wiki/Terrain.png) is where I got the inspiration. Particularily I based the following textures on:
+On start the game looks for these files in the `txt` folder next to the executable. The ones that are missing are taken out of Minecraft Classic 0.30, downloaded from Mojang's official server, and saved there so it only happens once:
+- grass.png
+- cobblestone.png
+- planks.png
+- bricks.png
+- snow.png (white wool, classic has no snow)
+- crosshair.png
+
+Files that already exist are never overwritten, so to use your own textures just put your 16x16 images there with the same names. To get the classic ones back delete them.
+
+The downloaded textures are intellectual property of Mojang/Microsoft and distribution of them is illegal, so do NOT share the `txt` folder (or a build with it inside) after they were downloaded.
+
+To avoid copyright strikes from daddy MS I also drew my own textures inspired by MC Classic textures. [Here](https://minecraft.fandom.com/wiki/Terrain.png) is where I got the inspiration. Particularily I based the following textures on:
 - Grass - rd131655
 - (Cobble)Stone - rd131655
 - Planks - rd20090515
 - Snow - Java 0.0.14a (Unused white texture)
 - Bricks - Java 0.26
 
-However I do NOT condone pulling the textures from internet as they are intellectual property of Mojang/Microsoft and distribution of them is illegal. However I condone making your own 16x16 textures!
+I condone making your own 16x16 textures!
