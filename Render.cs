@@ -3,7 +3,7 @@ using System.Numerics;
 
 namespace tinycube;
 
-public static class Render {
+public static class Helper {
 
 	public static void DrawBlock(float x, float y, float z, Color color) {
 		Raylib.DrawCube(new Vector3(x + 0.5f, y + 0.5f, z + 0.5f), 1.0f, 1.0f, 1.0f, color);
