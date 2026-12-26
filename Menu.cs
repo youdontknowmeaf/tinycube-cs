@@ -5,14 +5,19 @@ using ImGuiNET;
 namespace tinycube;
 
 public static class Menu {
-	public static bool menu = false;
-	
+	public static bool generalmenu = false;
+	public static bool settingsmenu = false;
+
+	private static int tmp_fps = Settings.FPS;
+	private static bool tmp_vsync = Settings.vsync;
+	private static bool tmp_fullscreen = Settings.fullscreen;
+		
 	public static void Init() {
 		rlImGui.Setup(true);
 		Raylib.DisableCursor();
 	}
 	
-	public static void Update() {
+	public static void GeneralMenuUpdate() {
 		rlImGui.Begin();
 			ImGui.Text("Menu:");
 			ImGui.Separator();
@@ -28,6 +33,42 @@ public static class Menu {
 			ImGui.Text($"Github: {Info.Github}");
 			ImGui.Text($"Additional link: {Info.Link}");
 			ImGui.Text($"License: {Info.License}");
+		rlImGui.End();
+	}
+
+	public static void SettingsMenuUpdate()
+	{
+		rlImGui.Begin();
+			ImGui.Text("Settings:");
+			ImGui.Separator();
+			ImGui.Text("VSync");
+			if(ImGui.RadioButton("True", tmp_vsync)) tmp_vsync = true;
+			ImGui.SameLine();
+			if(ImGui.RadioButton("False", !tmp_vsync)) tmp_vsync = false;
+			ImGui.Separator();
+			ImGui.Text("Fullscreen");
+			if(ImGui.RadioButton("Fullscreen", tmp_fullscreen)) tmp_fullscreen = true;
+			ImGui.SameLine();
+			if(ImGui.RadioButton("Windowed", !tmp_fullscreen)) tmp_fullscreen = false;
+			ImGui.Separator();
+			ImGui.Text("FPS:");
+			ImGui.DragInt("FPS", ref tmp_fps, 1f, 1, 1024);
+			ImGui.Separator();
+			if (ImGui.Button("Save"))
+			{
+				Settings.vsync = tmp_vsync;
+				Settings.fullscreen = tmp_fullscreen;
+				Settings.FPS = tmp_fps;
+				Settings.Save();
+			}
+			ImGui.SameLine();
+			if (ImGui.Button("Apply"))
+			{
+				Settings.vsync = tmp_vsync;
+				Settings.fullscreen = tmp_fullscreen;
+				Settings.FPS = tmp_fps;
+				Settings.Apply();
+			}
 		rlImGui.End();
 	}
 	

@@ -5,12 +5,14 @@ namespace tinycube;
 
 public static class Program {
 	private const int WORLD_SIZE = 10;
-	public static void Main() {
-		
+	public static void Main()
+	{
+
+		Settings.Init();
 		Raylib.InitWindow(1280, 720, "TinyCube");
-		//Raylib.InitWindow(1920, 1080, "TinyCube");
-		//Raylib.InitWindow(2200, 1500, "Tinycube");
-		Raylib.SetTargetFPS(1024);
+		// default cuz alot of people still use >1920x1080 displays
+		//Raylib.SetTargetFPS(1024);
+		Settings.Apply();
 		
 		Raylib.SetWindowState(ConfigFlags.ResizableWindow);
 
@@ -27,15 +29,13 @@ public static class Program {
 		while (!Raylib.WindowShouldClose()) {
 			Raylib.BeginDrawing();
 			Raylib.ClearBackground(Color.RayWhite);
-			if (!Menu.menu) Player.Update();
-			Menu.menu = Actions.scan_key_menu();
+			if (!Menu.generalmenu && !Menu.settingsmenu) Player.Update();
+			Menu.generalmenu = Actions.scan_key_menu();
+			Menu.settingsmenu = Actions.scan_key_settings();
 			Raylib.BeginMode3D(Player.Camera);
-				// OptimFuncs.DrawWorld(128, 128, 128);
-OptimFuncs.DrawWorld(OptimFuncs.world.GetLength(0), OptimFuncs.world.GetLength(1), OptimFuncs.world.GetLength(2)); // tmp fix proposed by smn
-
-				Render.DrawOutline(0.0f, 0.0f, 0.0f, Color.DarkGray);
-				Raylib.DrawGrid(WORLD_SIZE, 1.0f);
-
+				OptimFuncs.DrawWorld(OptimFuncs.world.GetLength(0), 
+					OptimFuncs.world.GetLength(1), 
+					OptimFuncs.world.GetLength(2)); // tmp fix proposed by smn
 			Raylib.EndMode3D();
 
 			Vector2 huj = Raylib.GetMousePosition();
@@ -44,9 +44,10 @@ OptimFuncs.DrawWorld(OptimFuncs.world.GetLength(0), OptimFuncs.world.GetLength(1
 			(int)huj.Y - Texture.crosshair.Height/2,
 			Color.White);
 						
-			if(Menu.menu) Menu.Update();
+			if (Menu.generalmenu) Menu.GeneralMenuUpdate();
+			else if (Menu.settingsmenu) Menu.SettingsMenuUpdate();
 
-			Raylib.DrawText($"Current block: {Texture.atlas[Texture.CurrentBlock]}\nFPS: {Raylib.GetFPS()}",
+			Raylib.DrawText($"Current block: {Texture.atlas[Texture.CurrentBlock]}\nFPS: {Raylib.GetFPS()}\nMenus: 'O' - blocks select, 'P' - Settings",
 				10, 10, 
 				(int)(Math.Min(Raylib.GetScreenWidth(), Raylib.GetScreenHeight()) * 0.03f),
 				Color.Black);

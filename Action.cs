@@ -38,10 +38,35 @@ public static void scan_actions(int hitX, int hitY, int hitZ, int placeX, int pl
 	}
 
 public static bool scan_key_menu() {
-	if (Raylib.IsKeyPressed(KeyboardKey.F3)) {
-		Raylib.DisableCursor();
-		return !Menu.menu;	
+	if (Raylib.IsKeyPressed(KeyboardKey.O)) {
+		bool next = !Menu.generalmenu;
+		if (next) {
+			Menu.settingsmenu = false;
+			Raylib.EnableCursor();
+		} else {
+			Raylib.DisableCursor();
+		}
+		return next;
 	}
-	return Menu.menu;
+	return Menu.generalmenu;
+}
+
+public static bool scan_key_settings()
+{
+	if (Raylib.IsKeyPressed(KeyboardKey.P))
+	{
+		bool next = !Menu.settingsmenu;
+		if (next)
+		{
+			Menu.generalmenu = false;
+			Raylib.EnableCursor();
+		}
+		else
+		{
+			Raylib.DisableCursor();
+		}
+		return next;
+	}
+	return Menu.settingsmenu;
 }
 }
