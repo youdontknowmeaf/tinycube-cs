@@ -22,7 +22,7 @@ Expect a lot of changes if you decide to use it.
 
 # Explaining the engine
 The engine works by wrapping Raylib's functions into helpers and adding things like texture management by myself so I don't want to call it just a wrapper.
-- **World gen** > Places blocks from 0 to X/Y/Z and then builds a mesh out of them.
+- **World gen** > Makes a height map out of perlin noise and fills it with stone, with grass on top (or snow if it is high enough). The world is 128x64x128 and diffrent on every start.
 - **Face culling** > Only block faces that touch air are put in the mesh. Placing or destroying a block rebuilds its chunk.
 - **Chunks** > The world is split into 16x16 chunks (as tall as the world), each with its own meshes, so changing a block doesn't rebuild everything.
 - **Player** > Raylib's FPS camera + space/shift for alternating height. Can move around, place and destroy blocks.

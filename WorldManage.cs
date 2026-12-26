@@ -1,30 +1,36 @@
-using static System.Console;
+using Raylib_cs;
 
 namespace tinycube;
 public static class WorldManage { 
-	public const int CHUNKS = 4; // per side
+	public const int CHUNKS = 8; // per side
 	public const int SIZE = CHUNKS * Chunk.SIZE; // X and Z
 	public const int HEIGHT = 64;
 	public const int AIR = 69;
+	private const int SNOW_HEIGHT = 34;
 
 	public static int[,,] WorldData = new int[SIZE, HEIGHT, SIZE];
 	private static Chunk[,] chunks = new Chunk[CHUNKS, CHUNKS];
 
-	public static void InitWorld(int maxx, int maxy, int maxz) {
-		if (maxx > SIZE || maxy > HEIGHT || maxz > SIZE) {
-			WriteLine($"WORLD SIZE TOO BIG!\nMax world size: {SIZE}x{HEIGHT}x{SIZE}");
-			return;
-		}
+	// Makes hills out of perlin noise, diffrent ones on every start
+	private static void Generate() {
+		Image noise = Raylib.GenImagePerlinNoise(SIZE, SIZE, Random.Shared.Next(10000), Random.Shared.Next(10000), 3.0f);
 		for(int x = 0; x < SIZE; x++)
-		for(int y = 0; y < HEIGHT; y++)
 		for(int z = 0; z < SIZE; z++) {
-			if (x >= maxx || y >= maxy || z >= maxz)
-				WorldData[x, y, z] = AIR;
-			else if (y > maxy -2) // a neat layer of grass indeed
-				WorldData[x, y, z] = 0;
-			else
-				WorldData[x, y, z] = 1;
+			int top = Raylib.GetImageColor(noise, x, z).R * (HEIGHT - 16) / 255; // 16 blocks left to build above
+			for(int y = 0; y < HEIGHT; y++) {
+				if (y > top)
+					WorldData[x, y, z] = AIR;
+				else if (y < top)
+					WorldData[x, y, z] = 1;
+				else
+					WorldData[x, y, z] = top >= SNOW_HEIGHT ? 4 : 0; // a neat layer of grass indeed
+			}
 		}
+		Raylib.UnloadImage(noise);
+	}
+
+	public static void InitWorld() {
+		Generate();
 		Chunk.Init();
 		for(int x = 0; x < CHUNKS; x++)
 		for(int z = 0; z < CHUNKS; z++) {
@@ -50,6 +56,13 @@ public static class WorldManage {
 	// Everything outside of the world counts as air
 	public static bool IsSolid(int x, int y, int z) {
 		return InWorld(x, y, z) && WorldData[x, y, z] != AIR;
+	}
+
+	// Y of the first free spot above all blocks
+	public static int GroundHeight(int x, int z) {
+		int y = HEIGHT;
+		while (y > 0 && !IsSolid(x, y - 1, z)) y--;
+		return y;
 	}
 
 	public static void SetBlock(int x, int y, int z, int id) {

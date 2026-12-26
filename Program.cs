@@ -19,7 +19,6 @@ using System.Numerics;
 namespace tinycube;
 
 public static class Program {
-	private const int WORLD_SIZE = 10;
 	public static void Main()
 	{
 
@@ -35,7 +34,7 @@ public static class Program {
 		Menu.Init();
 		Menu.SetMenuFontSize(1.5f);
 
-		WorldManage.InitWorld(WORLD_SIZE, WORLD_SIZE, WORLD_SIZE);
+		WorldManage.InitWorld();
 		Player.Init();
 
 		while (!Raylib.WindowShouldClose()) {
