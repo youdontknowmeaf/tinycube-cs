@@ -4,7 +4,8 @@ using static System.Console;
 
 namespace tinycube;
 // I need to rename this class and file lol
-public static class OptimFuncs {
+// Renamed from OptimFuncs to WorldManage
+public static class WorldManage { 
 	public static Block?[,,] world = new Block[64, 64, 64];
 	public static int[,,] WorldData = new int[64, 64, 64];
 
