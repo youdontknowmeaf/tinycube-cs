@@ -31,13 +31,11 @@ public static class Program {
 		Raylib.SetWindowState(ConfigFlags.ResizableWindow);
 
 		Texture.Init();
-		Block.InitDefaultCubeModel();
 		
 		Menu.Init();
 		Menu.SetMenuFontSize(1.5f);
 
 		WorldManage.InitWorld(WORLD_SIZE, WORLD_SIZE, WORLD_SIZE);
-		WorldManage.ScanAllWorld(WORLD_SIZE, WORLD_SIZE, WORLD_SIZE);
 		Player.Init();
 
 		while (!Raylib.WindowShouldClose()) {
@@ -47,9 +45,7 @@ public static class Program {
 			Menu.generalmenu = Actions.scan_key_menu();
 			Menu.settingsmenu = Actions.scan_key_settings();
 			Raylib.BeginMode3D(Player.Camera);
-				WorldManage.DrawWorld(WorldManage.world.GetLength(0), 
-					WorldManage.world.GetLength(1), 
-					WorldManage.world.GetLength(2)); // tmp fix proposed by smn
+				WorldManage.DrawWorld();
 			Raylib.EndMode3D();
 
 			Vector2 huj = Raylib.GetMousePosition();
@@ -67,7 +63,7 @@ public static class Program {
 				Color.Black);
 			Raylib.EndDrawing();
 		}
-                Block.Unload();
+		WorldManage.Unload();
 		Texture.Uninit();
 		Menu.Uninit();
 		Raylib.CloseWindow();
