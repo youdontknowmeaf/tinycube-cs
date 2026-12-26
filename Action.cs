@@ -1,4 +1,5 @@
 using Raylib_cs;
+using System.Numerics;
 
 namespace tinycube;
 
@@ -18,6 +19,27 @@ public static void scan_actions(int hitX, int hitY, int hitZ, int placeX, int pl
 	}
 
 	}
+
+// 1 if the first key is held, -1 if the second one, 0 if none or both
+private static int axis(KeyboardKey plus, KeyboardKey minus) {
+	return (Raylib.IsKeyDown(plus) ? 1 : 0) - (Raylib.IsKeyDown(minus) ? 1 : 0);
+}
+
+// X - forward, Y - right, Z - up (only used when flying)
+public static Vector3 scan_keys_move() {
+	return new Vector3(
+		axis(KeyboardKey.W, KeyboardKey.S),
+		axis(KeyboardKey.D, KeyboardKey.A),
+		axis(KeyboardKey.Space, KeyboardKey.LeftShift));
+}
+
+public static bool scan_key_jump() {
+	return Raylib.IsKeyDown(KeyboardKey.Space);
+}
+
+public static bool scan_key_fly() {
+	return Raylib.IsKeyPressed(KeyboardKey.F3);
+}
 
 public static bool scan_key_menu() {
 	if (Raylib.IsKeyPressed(KeyboardKey.O)) {

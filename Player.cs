@@ -46,10 +46,6 @@ private static float raystep = 0.2f;
                 };
 	}
 
-	private static int Axis(KeyboardKey plus, KeyboardKey minus) {
-		return (Raylib.IsKeyDown(plus) ? 1 : 0) - (Raylib.IsKeyDown(minus) ? 1 : 0);
-	}
-
 	private static int Cell(float f) {
 		return (int)MathF.Floor(f);
 	}
@@ -91,7 +87,7 @@ private static float raystep = 0.2f;
 		if (!Collides(pos with { Z = to.Z })) pos.Z = to.Z;
 
 		bool onground = Collides(pos with { Y = pos.Y - 0.01f });
-		if (onground && Raylib.IsKeyDown(KeyboardKey.Space)) vely = jumpspeed;
+		if (onground && Actions.scan_key_jump()) vely = jumpspeed;
 		vely = MathF.Max(vely - gravity * dt, -maxfall);
 
 		float newy = pos.Y + vely * dt;
@@ -111,13 +107,9 @@ private static float raystep = 0.2f;
 
 	public static void Update() {
 		MouseDelta = Raylib.GetMouseDelta();
-		if (Raylib.IsKeyPressed(KeyboardKey.F3)) ToggleFlying();
+		if (Actions.scan_key_fly()) ToggleFlying();
 		float dt = MathF.Min(Raylib.GetFrameTime(), 0.05f);
-		// X - forward, Y - right, Z - up
-		Vector3 move = new Vector3(
-			Axis(KeyboardKey.W, KeyboardKey.S) * walkspeed,
-			Axis(KeyboardKey.D, KeyboardKey.A) * walkspeed,
-			flying ? Axis(KeyboardKey.Space, KeyboardKey.LeftShift) * cspeed : 0.0f) * dt;
+		Vector3 move = Actions.scan_keys_move() * new Vector3(walkspeed, walkspeed, flying ? cspeed : 0.0f) * dt;
 		Vector3 look = new Vector3(MouseDelta * sensitivity, 0.0f); // Z is the tilt, always 0
 		Vector3 oldpos = Camera.Position;
 		Raylib.UpdateCameraPro(ref Camera, move, look, 0.0f);
