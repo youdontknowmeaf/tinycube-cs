@@ -10,15 +10,16 @@ public static void scan_actions(int hitX, int hitY, int hitZ, int placeX, int pl
 		WorldManage.SetBlock(hitX, hitY, hitZ, WorldManage.AIR);
 	if (Raylib.IsMouseButtonPressed(MouseButton.Right))
 		WorldManage.SetBlock(placeX, placeY, placeZ, Texture.CurrentBlock);
+}
 
+public static void scan_keys_block() {
 	if (Raylib.IsKeyPressed(KeyboardKey.One)) {
 		Texture.CurrentBlock = 0;
 	}
 	if (Raylib.IsKeyPressed(KeyboardKey.Two)) {
 		Texture.CurrentBlock = 1;
 	}
-
-	}
+}
 
 // 1 if the first key is held, -1 if the second one, 0 if none or both
 private static int axis(KeyboardKey plus, KeyboardKey minus) {
