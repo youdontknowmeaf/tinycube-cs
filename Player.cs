@@ -18,6 +18,16 @@ private static float cspeed = 2.0f; // up/down
 private static float walkspeed = 5.4f;
 private static float sensitivity = 0.17f; // degrees per pixel
 
+public static bool flying = true;
+private static float vely = 0.0f; // falling/jumping speed
+private static float gravity = 25.0f;
+private static float jumpspeed = 8.0f; // a bit over 1 block high
+private static float maxfall = 18.0f; // at the max frame time that is under 1 block, so no falling through the floor
+
+// Player's body around the camera
+private static Vector3 bodymin = new Vector3(-0.3f, -1.6f, -0.3f);
+private static Vector3 bodymax = new Vector3(0.3f, 0.2f, 0.3f);
+
 private static float reach = 10.0f; // self explanatory tbh
 private static float raystep = 0.2f;
 
@@ -40,16 +50,78 @@ private static float raystep = 0.2f;
 		return (Raylib.IsKeyDown(plus) ? 1 : 0) - (Raylib.IsKeyDown(minus) ? 1 : 0);
 	}
 
+	private static int Cell(float f) {
+		return (int)MathF.Floor(f);
+	}
+
+	private static bool Collides(Vector3 pos) {
+		Vector3 min = pos + bodymin, max = pos + bodymax;
+		for(int x = Cell(min.X); x <= Cell(max.X); x++)
+		for(int y = Cell(min.Y); y <= Cell(max.Y); y++)
+		for(int z = Cell(min.Z); z <= Cell(max.Z); z++)
+			if (WorldManage.IsSolid(x, y, z)) return true;
+		return false;
+	}
+
+	private static bool StandsIn(int x, int y, int z) {
+		Vector3 min = Camera.Position + bodymin, max = Camera.Position + bodymax;
+		return x >= Cell(min.X) && x <= Cell(max.X)
+			&& y >= Cell(min.Y) && y <= Cell(max.Y)
+			&& z >= Cell(min.Z) && z <= Cell(max.Z);
+	}
+
+	// Moves the camera without changing where it looks
+	private static void MoveTo(Vector3 pos) {
+		Camera.Target += pos - Camera.Position;
+		Camera.Position = pos;
+	}
+
+	private static void ToggleFlying() {
+		flying = !flying;
+		vely = 0.0f;
+		// You can fly inside of blocks but not walk in them
+		while (!flying && Collides(Camera.Position))
+			MoveTo(Camera.Position + Vector3.UnitY);
+	}
+
+	// Every axis is separate so you slide on walls instead of getting stuck
+	private static void Walk(Vector3 from, Vector3 to, float dt) {
+		Vector3 pos = from;
+		if (!Collides(pos with { X = to.X })) pos.X = to.X;
+		if (!Collides(pos with { Z = to.Z })) pos.Z = to.Z;
+
+		bool onground = Collides(pos with { Y = pos.Y - 0.01f });
+		if (onground && Raylib.IsKeyDown(KeyboardKey.Space)) vely = jumpspeed;
+		vely = MathF.Max(vely - gravity * dt, -maxfall);
+
+		float newy = pos.Y + vely * dt;
+		if (!Collides(pos with { Y = newy })) {
+			pos.Y = newy;
+		} else {
+			// Land right on top of the block, 0.001 so we don't touch it
+			if (vely < 0) pos.Y = Cell(pos.Y + bodymin.Y) - bodymin.Y + 0.001f;
+			vely = 0.0f;
+		}
+		MoveTo(pos);
+		if (pos.Y < -20.0f) { // fell off the world
+			vely = 0.0f;
+			MoveTo(new Vector3(posx, WorldManage.GroundHeight((int)posx, (int)posz) + 3, posz));
+		}
+	}
+
 	public static void Update() {
 		MouseDelta = Raylib.GetMouseDelta();
-		float dt = Raylib.GetFrameTime();
+		if (Raylib.IsKeyPressed(KeyboardKey.F3)) ToggleFlying();
+		float dt = MathF.Min(Raylib.GetFrameTime(), 0.05f);
 		// X - forward, Y - right, Z - up
 		Vector3 move = new Vector3(
 			Axis(KeyboardKey.W, KeyboardKey.S) * walkspeed,
 			Axis(KeyboardKey.D, KeyboardKey.A) * walkspeed,
-			Axis(KeyboardKey.Space, KeyboardKey.LeftShift) * cspeed) * dt;
+			flying ? Axis(KeyboardKey.Space, KeyboardKey.LeftShift) * cspeed : 0.0f) * dt;
 		Vector3 look = new Vector3(MouseDelta * sensitivity, 0.0f); // Z is the tilt, always 0
+		Vector3 oldpos = Camera.Position;
 		Raylib.UpdateCameraPro(ref Camera, move, look, 0.0f);
+		if (!flying) Walk(oldpos, Camera.Position, dt);
 
 		Raylib.SetMousePosition(Raylib.GetScreenWidth()/2, Raylib.GetScreenHeight()/2);
 
@@ -86,6 +158,8 @@ private static float raystep = 0.2f;
 		}
 
 		if (hit) {
+			// Don't let the player wall himself in, y -1 is outside of the world so nothing gets placed
+			if (!flying && StandsIn(placeX, placeY, placeZ)) placeY = -1;
 			Actions.scan_actions(hitX, hitY, hitZ, placeX, placeY, placeZ);
 		}
 
