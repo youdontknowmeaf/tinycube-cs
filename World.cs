@@ -1,5 +1,6 @@
 using Raylib_cs;
 using System.Numerics;
+using System.Runtime.InteropServices;
 
 namespace tinycube;
 
@@ -34,22 +35,70 @@ public class Chunk {
 		material = Raylib.LoadMaterialDefault();
 	}
 
+	// Indexed by axis: 0 - X, 1 - Y, 2 - Z
+	private static readonly int[] Size = { SIZE, WorldManage.HEIGHT, SIZE };
+	private static readonly int[] Stride = { WorldManage.HEIGHT * WorldManage.SIZE, WorldManage.SIZE, 1 }; // distance between neighbours in WorldData
+	private static readonly int[] layer = new int[SIZE * WorldManage.HEIGHT]; // reused by every rebuild
+
+	private static int Axis(Vector3 v) {
+		return v.X != 0 ? 0 : v.Y != 0 ? 1 : 2;
+	}
+
 	// Block id -> vertices of all its visible faces. No GPU stuff here.
+	// Goes through the chunk layer by layer and merges faces with the same texture
+	// into big rectangles (greedy meshing), the texture just repeats on them.
 	public Dictionary<int, List<(Vector3 pos, Vector2 uv)>> VisibleFaces() {
 		var result = new Dictionary<int, List<(Vector3, Vector2)>>();
-		for(int x = startx; x < startx + SIZE; x++)
-		for(int y = 0; y < WorldManage.HEIGHT; y++)
-		for(int z = startz; z < startz + SIZE; z++) {
-			if (!WorldManage.IsSolid(x, y, z)) continue;
-			int id = WorldManage.WorldData[x, y, z];
-			foreach (var (side, corners) in Faces) {
-				if (WorldManage.IsSolid(x + (int)side.X, y + (int)side.Y, z + (int)side.Z)) continue;
-				if (!result.TryGetValue(id, out var verts)) result[id] = verts = new();
-				foreach (int i in Triangles)
-					verts.Add((new Vector3(x, y, z) + corners[i], CornerUV[i]));
+		var start = new Vector3(startx, 0, startz);
+		foreach (var (side, corners) in Faces) {
+			int depth = Axis(side), right = Axis(corners[1] - corners[0]), up = Axis(corners[3] - corners[0]);
+			int width = Size[right], height = Size[up];
+			for(int d = 0; d < Size[depth]; d++) {
+				if (!FindFaces(start, side, depth, right, up, d)) continue;
+
+				for(int y = 0; y < height; y++)
+				for(int x = 0; x < width; x++) {
+					int id = layer[y * width + x];
+					if (id == WorldManage.AIR) continue;
+					int w = 1, h = 1;
+					while (x + w < width && layer[y * width + x + w] == id) w++;
+					while (y + h < height && layer.AsSpan((y + h) * width + x, w).IndexOfAnyExcept(id) < 0) h++;
+					for(int i = 0; i < h; i++) // already used, don't add them again
+						layer.AsSpan((y + i) * width + x, w).Fill(WorldManage.AIR);
+
+					Vector3 pos = start, scale = Vector3.One;
+					pos[depth] += d; pos[right] += x; pos[up] += y;
+					scale[right] = w; scale[up] = h;
+					if (!result.TryGetValue(id, out var verts)) result[id] = verts = new();
+					foreach (int i in Triangles)
+						verts.Add((pos + corners[i] * scale, CornerUV[i] * new Vector2(w, h)));
+				}
 			}
 		}
 		return result;
+	}
+
+	// Fills layer with ids of blocks visible from the given side, AIR where there is nothing to see
+	private static bool FindFaces(Vector3 start, Vector3 side, int depth, int right, int up, int d) {
+		var world = MemoryMarshal.CreateReadOnlySpan(ref WorldManage.WorldData[0, 0, 0], WorldManage.WorldData.Length);
+		Vector3 first = start;
+		first[depth] += d;
+		int origin = (int)first.X * Stride[0] + (int)first.Y * Stride[1] + (int)first.Z;
+		Vector3 next = first + side;
+		bool worldedge = !WorldManage.InWorld((int)next.X, (int)next.Y, (int)next.Z);
+		int neighbour = (int)side[depth] * Stride[depth];
+		bool found = false;
+		int i = 0;
+		for(int y = 0; y < Size[up]; y++) {
+			int block = origin + y * Stride[up];
+			for(int x = 0; x < Size[right]; x++, block += Stride[right]) {
+				int id = world[block];
+				if (id != WorldManage.AIR && !worldedge && world[block + neighbour] != WorldManage.AIR) id = WorldManage.AIR;
+				layer[i++] = id;
+				found |= id != WorldManage.AIR;
+			}
+		}
+		return found;
 	}
 
 	public void Rebuild() {
