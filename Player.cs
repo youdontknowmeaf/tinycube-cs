@@ -62,7 +62,7 @@ private static float raystep = 0.2f;
 
 			if (x != lastX || y != lastY || z != lastZ) {
 				if (x >= 0 && x < 64 && y >= 0 && y < 64 && z >= 0 && z < 128) {
-					if (OptimFuncs.WorldData[x, y, z] != 69) {
+					if (WorldManage.WorldData[x, y, z] != 69) {
 						hit = true;
 						hitX = x; hitY = y; hitZ = z;
 						placeX = lastX; placeY = lastY; placeZ = lastZ;

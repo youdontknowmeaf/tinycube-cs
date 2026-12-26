@@ -36,8 +36,8 @@ public static class Program {
 		Menu.Init();
 		Menu.SetMenuFontSize(1.5f);
 
-		OptimFuncs.InitWorld(WORLD_SIZE, WORLD_SIZE, WORLD_SIZE);
-		OptimFuncs.ScanAllWorld(WORLD_SIZE, WORLD_SIZE, WORLD_SIZE);
+		WorldManage.InitWorld(WORLD_SIZE, WORLD_SIZE, WORLD_SIZE);
+		WorldManage.ScanAllWorld(WORLD_SIZE, WORLD_SIZE, WORLD_SIZE);
 		Player.Init();
 
 		while (!Raylib.WindowShouldClose()) {
@@ -47,9 +47,9 @@ public static class Program {
 			Menu.generalmenu = Actions.scan_key_menu();
 			Menu.settingsmenu = Actions.scan_key_settings();
 			Raylib.BeginMode3D(Player.Camera);
-				OptimFuncs.DrawWorld(OptimFuncs.world.GetLength(0), 
-					OptimFuncs.world.GetLength(1), 
-					OptimFuncs.world.GetLength(2)); // tmp fix proposed by smn
+				WorldManage.DrawWorld(WorldManage.world.GetLength(0), 
+					WorldManage.world.GetLength(1), 
+					WorldManage.world.GetLength(2)); // tmp fix proposed by smn
 			Raylib.EndMode3D();
 
 			Vector2 huj = Raylib.GetMousePosition();
