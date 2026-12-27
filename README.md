@@ -42,6 +42,7 @@ On first start the game makes a `world.json` next to the executable. Change it a
 - **SnowHeight** > Grass is replaced with snow from here up
 - **TreesPerChunk** > 0 to 50
 - **HillSize** > Bigger = wider and smoother hills, 8 to 1000
+- **Superflat** > `true` = just flat grass, only Chunks and Height matter then
 
 # FAQ
 - **Where do the textures come from?**

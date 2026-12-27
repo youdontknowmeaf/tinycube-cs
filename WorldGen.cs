@@ -12,6 +12,10 @@ public static class WorldGen {
 		Console.WriteLine($"[World] Seed: {seed}");
 		random = new Random(seed);
 
+		if (props.Superflat) {
+			Flat();
+			return;
+		}
 		Terrain();
 		int area = WorldManage.CHUNKS * WorldManage.CHUNKS;
 		Veins(Block.COAL_ORE, area * 4);
@@ -21,6 +25,14 @@ public static class WorldGen {
 		Veins(Block.LAVA, area / 2);
 		for(int i = 0; i < area * props.TreesPerChunk; i++)
 			Tree(random.Next(2, WorldManage.SIZE - 2), random.Next(2, WorldManage.SIZE - 2));
+	}
+
+	// Bedrock, 2 dirt and grass
+	private static void Flat() {
+		for(int x = 0; x < WorldManage.SIZE; x++)
+		for(int y = 0; y < WorldManage.HEIGHT; y++)
+		for(int z = 0; z < WorldManage.SIZE; z++)
+			WorldManage.WorldData[x, y, z] = y switch { 0 => Block.BEDROCK, < 3 => Block.DIRT, 3 => Block.GRASS, _ => WorldManage.AIR };
 	}
 
 	// Hills made out of perlin noise

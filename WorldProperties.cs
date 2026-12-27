@@ -10,7 +10,8 @@ public record WorldProperties(
 	int WaterLevel = 18,       // 0 = no water
 	int SnowHeight = 34,       // grass is replaced with snow from here up
 	int TreesPerChunk = 2,     // 0-50
-	float HillSize = 42.0f     // bigger = wider and smoother hills, 8-1000
+	float HillSize = 42.0f,    // bigger = wider and smoother hills, 8-1000
+	bool Superflat = false     // just flat grass, only Chunks and Height matter then
 ) {
 	private const string FileName = "world.json";
 	private static readonly JsonSerializerOptions JsonOptions = new() {
