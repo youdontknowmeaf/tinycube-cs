@@ -119,6 +119,7 @@ public static class Menu {
 	private static int tmp_bm_height = 64;
 	private static int tmp_bm_treesperchunk = 2;
 	private static float tmp_bm_hillsize = 42.0f;
+private static bool tmp_bm_gamemode = false; // false is creative k?
 	public static int BootMenu()
 	{
 		int result = -1;
@@ -129,6 +130,10 @@ public static class Menu {
 			ImGui.Text("Welcome to TinyCube (C#)");
 			ImGui.Text($"Version: {Info.Version}");
 			ImGui.Separator();
+			ImGui.Text("Game:");
+			if(ImGui.RadioButton("Creative", !tmp_bm_gamemode)) tmp_bm_gamemode = false;
+			ImGui.SameLine();
+   if(ImGui.RadioButton("Survival", tmp_bm_gamemode)) tmp_bm_gamemode = true;
 			ImGui.Text("World settings:");
 			if(ImGui.RadioButton("Superflat world", tmp_bm_worldflat)) tmp_bm_worldflat = true;
 			if(ImGui.RadioButton("Classic world", !tmp_bm_worldflat)) tmp_bm_worldflat = false;
