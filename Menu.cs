@@ -22,6 +22,7 @@ public static class Menu {
 		rlImGui.Setup(true);
 		UpdateFontScale();
 		Raylib.DisableCursor();
+		SetBootWorld(WorldProperties.Current);
 	}
 	
 	public static void GeneralMenuUpdate() {
@@ -119,7 +120,26 @@ public static class Menu {
 	private static int tmp_bm_height = 64;
 	private static int tmp_bm_treesperchunk = 2;
 	private static float tmp_bm_hillsize = 42.0f;
-private static bool tmp_bm_gamemode = false; // false is creative k?
+
+	// Puts these properties in the boot menu
+	private static void SetBootWorld(WorldProperties p) {
+		tmp_bm_worldflat = p.Superflat;
+		tmp_bm_randseed = p.Seed == null;
+		tmp_bm_seed = p.Seed ?? 0;
+		tmp_bm_waterlevel = p.WaterLevel;
+		tmp_bm_snowlevel = p.SnowHeight;
+		tmp_bm_chunks = p.Chunks;
+		tmp_bm_height = p.Height;
+		tmp_bm_treesperchunk = p.TreesPerChunk;
+		tmp_bm_hillsize = p.HillSize;
+	}
+
+	// What is set in the boot menu. Clamped because ctrl+click on a slider lets you type anything
+	private static WorldProperties GetBootWorld() {
+		return new WorldProperties(tmp_bm_randseed ? null : tmp_bm_seed, tmp_bm_chunks, tmp_bm_height, tmp_bm_waterlevel,
+			tmp_bm_snowlevel, tmp_bm_treesperchunk, tmp_bm_hillsize, tmp_bm_worldflat).Clamped();
+	}
+
 	public static int BootMenu()
 	{
 		int result = -1;
@@ -131,9 +151,9 @@ private static bool tmp_bm_gamemode = false; // false is creative k?
 			ImGui.Text($"Version: {Info.Version}");
 			ImGui.Separator();
 			ImGui.Text("Game:");
-			if(ImGui.RadioButton("Creative", !tmp_bm_gamemode)) tmp_bm_gamemode = false;
+			if(ImGui.RadioButton("Creative", Player.flying)) Player.flying = true;
 			ImGui.SameLine();
-   if(ImGui.RadioButton("Survival", tmp_bm_gamemode)) tmp_bm_gamemode = true;
+			if(ImGui.RadioButton("Survival", !Player.flying)) Player.flying = false;
 			ImGui.Text("World settings:");
 			if(ImGui.RadioButton("Superflat world", tmp_bm_worldflat)) tmp_bm_worldflat = true;
 			if(ImGui.RadioButton("Classic world", !tmp_bm_worldflat)) tmp_bm_worldflat = false;
@@ -171,20 +191,20 @@ private static bool tmp_bm_gamemode = false; // false is creative k?
 
 				if (ImGui.Button("Play"))
 				{
-
+					WorldProperties.Current = GetBootWorld();
 					result = 1;
 				}
 				ImGui.SameLine();
 				if (ImGui.Button("Save"))
 				{
-
-					result = 2;
+					GetBootWorld().Save();
+					Settings.Save(); // gamemode
 				}
 				ImGui.SameLine();
 				if (ImGui.Button("Reset"))
 				{
-
-					result = 2;
+					SetBootWorld(new WorldProperties());
+					Player.flying = true;
 				}
 				ImGui.SameLine();
 				if (ImGui.Button("Exit"))

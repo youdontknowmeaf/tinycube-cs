@@ -32,7 +32,7 @@ public static class WorldManage {
 
 	public static void Unload() {
 		foreach (Chunk chunk in chunks)
-			chunk.Unload();
+			chunk?.Unload(); // null when you exit from the title screen
 	}
 
 	public static bool InWorld(int x, int y, int z) {

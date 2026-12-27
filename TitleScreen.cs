@@ -1,17 +1,12 @@
 using System.Reflection.Metadata.Ecma335;
 using Raylib_cs;
 
-//tmp
-using System;
-
-
 namespace tinycube;
 
 public class TitleScreen
 {
 	private static int EXIT_CALL = 0;
 	private static int RUN_CALL = 1;
-	private static int OTHER_CALL = 2;
 	
 	private static int status;
 	
@@ -36,10 +31,8 @@ public class TitleScreen
 				Helper.should_quit = true;
 				return;
 			}
-			if (status == OTHER_CALL)
-				Console.Beep();
-			// shit here 4 nmac
 		}
+		Helper.should_quit = true; // window closed
 	}
 
 }

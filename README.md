@@ -34,7 +34,8 @@ The engine works by wrapping Raylib's functions into helpers and adding things l
 That's about it for now, I want to add more textures and functions especially regarding player. I also want to add the ability to edit the game's/engine's settings with a .yaml/.toml/.json so creating games is easier + modding and user's customisation should be easier (no need to recompile). I try to make the engine as modular as possible so you can replace some files 'n' shit to kinda have modding support but I work on this in my free time so the progress goes like blood from nose lol.
 
 # World properties
-On first start the game makes a `world.json` next to the executable. Change it and start the game again:
+Set them on the title screen: Play uses them once, Save keeps them for the next start, Reset brings back the defaults (Save to keep them).
+They are saved in `world.json` next to the executable (made on first start), you can also edit it by hand:
 - **Seed** > The same number gives the same world. `null` = random one every time (the console shows which one you got)
 - **Chunks** > Size of the world in chunks (16 blocks), 1 to 32. 8 = 128x128 blocks
 - **Height** > 32 to 256

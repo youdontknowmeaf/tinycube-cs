@@ -34,10 +34,12 @@ public static class Program {
 		
 		Menu.Init();
 
-		WorldManage.InitWorld();
-		Player.Init();
-		
 		TitleScreen.Update();
+		
+		if (!Helper.should_quit) {
+			WorldManage.InitWorld();
+			Player.Init();
+		}
 		
 		while (!Raylib.WindowShouldClose() && !Helper.should_quit) {
 			Raylib.BeginDrawing();

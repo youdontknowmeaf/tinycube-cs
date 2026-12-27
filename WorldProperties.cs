@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace tinycube;
 
-// Properties of the world, editable in world.json next to the executable. Used when the world is made (on start).
+// Properties of the world, editable on the title screen or in world.json next to the executable. Used when the world is made (after Play).
 public record WorldProperties(
 	int? Seed = null,          // the same seed = the same world, null = random one every time
 	int Chunks = 8,            // size of the world in chunks (16 blocks), 1-32
@@ -20,23 +20,38 @@ public record WorldProperties(
 		AllowTrailingCommas = true
 	};
 
-	public static readonly WorldProperties Current = Load();
+	// Change it only before the world is made, WorldManage reads its size once
+	public static WorldProperties Current = Load();
+
+	public WorldProperties Clamped() {
+		return this with {
+			Chunks = Math.Clamp(Chunks, 1, 32),
+			Height = Math.Clamp(Height, 32, 256),
+			TreesPerChunk = Math.Clamp(TreesPerChunk, 0, 50),
+			HillSize = Math.Clamp(HillSize, 8.0f, 1000.0f)
+		};
+	}
+
+	public void Save() {
+		string path = Path.Combine(AppContext.BaseDirectory, FileName);
+		try {
+			File.WriteAllText(path, JsonSerializer.Serialize(this, JsonOptions));
+		}
+		catch (Exception ex) {
+			Console.Error.WriteLine($"[World] Failed to save {path}: {ex.Message}");
+		}
+	}
 
 	private static WorldProperties Load() {
 		string path = Path.Combine(AppContext.BaseDirectory, FileName);
 		try {
 			if (!File.Exists(path)) {
 				var defaults = new WorldProperties();
-				File.WriteAllText(path, JsonSerializer.Serialize(defaults, JsonOptions));
+				defaults.Save();
 				return defaults;
 			}
 			var data = JsonSerializer.Deserialize<WorldProperties>(File.ReadAllText(path), JsonOptions) ?? new();
-			return data with {
-				Chunks = Math.Clamp(data.Chunks, 1, 32),
-				Height = Math.Clamp(data.Height, 32, 256),
-				TreesPerChunk = Math.Clamp(data.TreesPerChunk, 0, 50),
-				HillSize = Math.Clamp(data.HillSize, 8.0f, 1000.0f)
-			};
+			return data.Clamped();
 		}
 		catch (Exception ex) {
 			Console.Error.WriteLine($"[World] Failed to load {path}, using defaults: {ex.Message}");
