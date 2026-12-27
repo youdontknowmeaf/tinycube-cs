@@ -7,31 +7,12 @@ public static class WorldManage {
 	public const int SIZE = CHUNKS * Chunk.SIZE; // X and Z
 	public const int HEIGHT = 64;
 	public const byte AIR = 69;
-	private const int SNOW_HEIGHT = 34;
 
 	public static byte[,,] WorldData = new byte[SIZE, HEIGHT, SIZE];
 	private static Chunk[,] chunks = new Chunk[CHUNKS, CHUNKS];
 
-	// Makes hills out of perlin noise, diffrent ones on every start
-	private static void Generate() {
-		Image noise = Raylib.GenImagePerlinNoise(SIZE, SIZE, Random.Shared.Next(10000), Random.Shared.Next(10000), 3.0f);
-		for(int x = 0; x < SIZE; x++)
-		for(int z = 0; z < SIZE; z++) {
-			int top = Raylib.GetImageColor(noise, x, z).R * (HEIGHT - 16) / 255; // 16 blocks left to build above
-			for(int y = 0; y < HEIGHT; y++) {
-				if (y > top)
-					WorldData[x, y, z] = AIR;
-				else if (y < top)
-					WorldData[x, y, z] = 1;
-				else
-					WorldData[x, y, z] = (byte)(top >= SNOW_HEIGHT ? 4 : 0); // a neat layer of grass indeed
-			}
-		}
-		Raylib.UnloadImage(noise);
-	}
-
 	public static void InitWorld() {
-		Generate();
+		WorldGen.Generate();
 		Chunk.Init();
 		for(int x = 0; x < CHUNKS; x++)
 		for(int z = 0; z < CHUNKS; z++) {

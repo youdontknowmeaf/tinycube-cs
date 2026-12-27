@@ -86,3 +86,14 @@ for(int z = 0; z < WorldManage.SIZE; z++)
 			if (!WorldManage.IsSolid(x + dx, y + dy, z + dz)) expected++;
 if (Faces().area != expected) throw new Exception($"random world: expected {expected}, got {Faces().area}");
 Console.WriteLine("OK random world");
+
+// World gen: solid bottom, no unknown blocks
+WorldGen.Generate();
+for(int x = 0; x < WorldManage.SIZE; x++)
+for(int z = 0; z < WorldManage.SIZE; z++) {
+	if (WorldManage.WorldData[x, 0, z] != Block.BEDROCK) throw new Exception($"no bedrock at {x}, {z}");
+	for(int y = 0; y < WorldManage.HEIGHT; y++)
+		if (WorldManage.WorldData[x, y, z] != WorldManage.AIR && WorldManage.GetBlock(x, y, z) == null)
+			throw new Exception($"unknown block at {x}, {y}, {z}");
+}
+Console.WriteLine("OK world gen");
