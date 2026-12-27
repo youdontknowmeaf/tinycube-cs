@@ -1,0 +1,11 @@
+Im trynna analyze the files by meself.
+
+So far I analyzed: Action.cs, and Texture.cs.
+
+roadmap for non vibecoded shit:
+- Android support 
+- Mobs
+- Java 0.0.14a blocks
+- More HUD/GUI changes
+!!! THESE ABOVE I WANNA DO MANUALLY NMAC !!!
+- World properties editable with a .json maybe?
