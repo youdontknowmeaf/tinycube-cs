@@ -25,6 +25,7 @@ public static class Program {
 		Settings.Init();
 		Raylib.InitWindow(1280, 720, "TinyCube");
 		// default cuz alot of people still use >1920x1080 displays
+		// including me :-) (ThinkPad x230 btw)
 		Settings.Apply();
 		
 		Raylib.SetWindowState(ConfigFlags.ResizableWindow);
@@ -32,7 +33,6 @@ public static class Program {
 		Texture.Init();
 		
 		Menu.Init();
-		Menu.SetMenuFontSize(1.5f);
 
 		WorldManage.InitWorld();
 		Player.Init();

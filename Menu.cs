@@ -16,13 +16,18 @@ public static class Menu {
 
 	private static float tmp_fov = Player.FOV;
 		
+	private static int lastW, lastH;
+
 	public static void Init() {
 		rlImGui.Setup(true);
+		UpdateFontScale();
 		Raylib.DisableCursor();
 	}
 	
 	public static void GeneralMenuUpdate() {
+		UpdateFontScale();
 		rlImGui.Begin();
+		if (ImGui.Begin("TinyCube Menu")) {
 			ImGui.Text("Menu:");
 			ImGui.Separator();
 			ImGui.RadioButton("Grass", ref Texture.CurrentBlock, 0);
@@ -37,6 +42,7 @@ public static class Menu {
 			ImGui.Text($"Github: {Info.Github}");
 			ImGui.Text($"Additional link: {Info.Link}");
 			ImGui.Text($"License: {Info.License}");
+		} ImGui.End();
 		rlImGui.End();
 	}
 
@@ -52,7 +58,9 @@ public static class Menu {
 	
 	public static void SettingsMenuUpdate()
 	{
+		UpdateFontScale();
 		rlImGui.Begin();
+		if (ImGui.Begin("Prefferences")) {
 			ImGui.Text("Settings:");
 			ImGui.Separator();
 			ImGui.Text("Game");
@@ -99,10 +107,20 @@ public static class Menu {
 				Settings.FPS = tmp_fps;
 				Settings.tmp_FOV = tmp_fov;
 				Settings.Apply();
-			}
+			} } ImGui.End();
 		rlImGui.End();
 	}
 	
+	private static void UpdateFontScale() {
+		int w = Raylib.GetScreenWidth();
+		int h = Raylib.GetScreenHeight();
+		if (w == lastW && h == lastH) return;
+		lastW = w;
+		lastH = h;
+		float targetPx = Math.Min(w, h) * 0.03f;
+		SetMenuFontSize(Math.Clamp(targetPx / 13f, 1.0f, 3.0f));
+	}
+
 	public static void SetMenuFontSize(float shit) {
 		var io = ImGui.GetIO();
 		io.FontGlobalScale = shit;

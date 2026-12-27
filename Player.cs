@@ -107,7 +107,6 @@ private static float raystep = 0.2f;
 
 	public static void Update() {
 		MouseDelta = Raylib.GetMouseDelta();
-		if (Actions.scan_key_fly()) ToggleFlying();
 		Actions.scan_keys_block();
 		float dt = MathF.Min(Raylib.GetFrameTime(), 0.05f);
 		Vector3 move = Actions.scan_keys_move() * new Vector3(walkspeed, walkspeed, flying ? cspeed : 0.0f) * dt;

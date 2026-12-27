@@ -38,10 +38,6 @@ public static bool scan_key_jump() {
 	return Raylib.IsKeyDown(KeyboardKey.Space);
 }
 
-public static bool scan_key_fly() {
-	return Raylib.IsKeyPressed(KeyboardKey.F3);
-}
-
 public static bool scan_key_menu() {
 	if (Raylib.IsKeyPressed(KeyboardKey.O)) {
 		bool next = !Menu.generalmenu;
