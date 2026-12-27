@@ -72,11 +72,9 @@ private static float raystep = 0.2f;
 		Camera.Position = pos;
 	}
 
-	private static void ToggleFlying() {
-		flying = !flying;
-		vely = 0.0f;
-		// You can fly inside of blocks but not walk in them
-		while (!flying && Collides(Camera.Position))
+	// Pushes the player up when he is inside of a block (you can fly in them but not walk)
+	private static void Unstuck() {
+		while (Collides(Camera.Position))
 			MoveTo(Camera.Position + Vector3.UnitY);
 	}
 
@@ -111,6 +109,8 @@ private static float raystep = 0.2f;
 		float dt = MathF.Min(Raylib.GetFrameTime(), 0.05f);
 		Vector3 move = Actions.scan_keys_move() * new Vector3(walkspeed, walkspeed, flying ? cspeed : 0.0f) * dt;
 		Vector3 look = new Vector3(MouseDelta * sensitivity, 0.0f); // Z is the tilt, always 0
+		if (flying) vely = 0.0f;
+		else Unstuck();
 		Vector3 oldpos = Camera.Position;
 		Raylib.UpdateCameraPro(ref Camera, move, look, 0.0f);
 		if (!flying) Walk(oldpos, Camera.Position, dt);
