@@ -28,10 +28,7 @@ void Fill(int minx, int maxx, byte id) {
 		WorldManage.WorldData[x, y, z] = id;
 }
 
-for(int x = 0; x < WorldManage.SIZE; x++)
-for(int y = 0; y < WorldManage.HEIGHT; y++)
-for(int z = 0; z < WorldManage.SIZE; z++)
-	WorldManage.WorldData[x, y, z] = WorldManage.AIR;
+Clear();
 Check("empty world", 0, 0);
 
 WorldManage.WorldData[Chunk.SIZE - 1, 5, 5] = 1;
@@ -44,6 +41,22 @@ Fill(0, 2, 1);
 Check("3x3x3 cube at the world's edge", 54, 6);
 WorldManage.WorldData[1, 1, 1] = WorldManage.AIR;
 Check("3x3x3 cube with a hole inside", 60, 12);
+
+void Clear() {
+	for(int x = 0; x < WorldManage.SIZE; x++)
+	for(int y = 0; y < WorldManage.HEIGHT; y++)
+	for(int z = 0; z < WorldManage.SIZE; z++)
+		WorldManage.WorldData[x, y, z] = WorldManage.AIR;
+}
+
+// See-through blocks: leaves don't hide stone, stone hides leaves, 2 waters hide each other
+Clear();
+WorldManage.WorldData[5, 5, 5] = Block.STONE;
+WorldManage.WorldData[6, 5, 5] = Block.LEAVES;
+Check("stone next to leaves", 11, 11);
+Clear();
+WorldManage.WorldData[5, 5, 5] = WorldManage.WorldData[6, 5, 5] = Block.WATER;
+Check("2 waters", 10, 6);
 
 // Random mess, compared with counting faces one by one
 var random = new Random(1);

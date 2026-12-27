@@ -6,7 +6,7 @@ namespace tinycube;
 public static class Actions {
 
 public static void scan_actions(int hitX, int hitY, int hitZ, int placeX, int placeY, int placeZ) {
-	if (Raylib.IsMouseButtonPressed(MouseButton.Left))
+	if (Raylib.IsMouseButtonPressed(MouseButton.Left) && WorldManage.WorldData[hitX, hitY, hitZ] != Block.BEDROCK)
 		WorldManage.SetBlock(hitX, hitY, hitZ, WorldManage.AIR);
 	if (Raylib.IsMouseButtonPressed(MouseButton.Right))
 		WorldManage.SetBlock(placeX, placeY, placeZ, Texture.CurrentBlock);

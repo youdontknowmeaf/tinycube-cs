@@ -30,11 +30,8 @@ public static class Menu {
 		if (ImGui.Begin("TinyCube Menu")) {
 			ImGui.Text("Menu:");
 			ImGui.Separator();
-			ImGui.RadioButton("Grass", ref Texture.CurrentBlock, 0);
-			ImGui.RadioButton("Stone", ref Texture.CurrentBlock, 1);
-			ImGui.RadioButton("Planks", ref Texture.CurrentBlock, 2);
-			ImGui.RadioButton("Bricks", ref Texture.CurrentBlock, 3);
-			ImGui.RadioButton("Snow", ref Texture.CurrentBlock, 4);
+			for(int id = 0; id < Block.All.Length; id++)
+				ImGui.RadioButton(Block.All[id].Name, ref Texture.CurrentBlock, id);
 			ImGui.Separator();
 			ImGui.Text("Debug:");
 			ImGui.Text($"Version: {Info.Version}");

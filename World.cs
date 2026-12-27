@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 namespace tinycube;
 
 // A piece of the world turned into meshes (one mesh per texture).
-// Only faces that touch air end up in a mesh, that's the whole face culling.
+// Only faces that touch air (or something see-through) end up in a mesh, that's the whole face culling.
 public class Chunk {
 	public const int SIZE = 16; // X and Z, chunks are as tall as the world
 
@@ -32,8 +32,39 @@ public class Chunk {
 		this.startz = startz;
 	}
 
+	// Raylib's default shader, but it skips see-through pixels. Without it leaves hide what's behind them
+	private const string FragmentShader = @"#version 330
+in vec2 fragTexCoord;
+in vec4 fragColor;
+uniform sampler2D texture0;
+uniform vec4 colDiffuse;
+out vec4 finalColor;
+void main() {
+	finalColor = texture(texture0, fragTexCoord) * colDiffuse * fragColor;
+	if (finalColor.a < 0.1) discard;
+}";
+
 	public static void Init() {
 		material = Raylib.LoadMaterialDefault();
+		material.Shader = Raylib.LoadShaderFromMemory(null!, FragmentShader);
+	}
+
+	// The same things as in Block.All, but indexed by any id so it's fast
+	private static readonly bool[] opaque = new bool[256];
+	private static readonly byte[] top = new byte[256], side = new byte[256], bottom = new byte[256];
+	private static readonly byte water = Texture.Find(Block.All[Block.WATER].Top);
+
+	static Chunk() {
+		foreach (var textures in new[] { top, side, bottom })
+			Array.Fill(textures, WorldManage.AIR); // AIR = no face
+		for(int id = 0; id < Block.All.Length; id++) {
+			Block.Kind kind = Block.All[id];
+			opaque[id] = kind.Opaque;
+			if (kind.Cross) continue; // not a cube, AddCrosses does it
+			top[id] = Texture.Find(kind.Top);
+			side[id] = Texture.Find(kind.Side ?? kind.Top);
+			bottom[id] = Texture.Find(kind.Bottom ?? kind.Top);
+		}
 	}
 
 	// Indexed by axis: 0 - X, 1 - Y, 2 - Z
@@ -45,17 +76,17 @@ public class Chunk {
 		return v.X != 0 ? 0 : v.Y != 0 ? 1 : 2;
 	}
 
-	// Block id -> vertices of all its visible faces. No GPU stuff here.
+	// Texture (position in Texture.map) -> vertices of all its visible faces. No GPU stuff here.
 	// Goes through the chunk layer by layer and merges faces with the same texture
 	// into big rectangles (greedy meshing), the texture just repeats on them.
 	public Dictionary<int, List<(Vector3 pos, Vector2 uv)>> VisibleFaces() {
 		var result = new Dictionary<int, List<(Vector3, Vector2)>>();
 		var start = new Vector3(startx, 0, startz);
-		foreach (var (side, corners) in Faces) {
-			int depth = Axis(side), right = Axis(corners[1] - corners[0]), up = Axis(corners[3] - corners[0]);
+		foreach (var (direction, corners) in Faces) {
+			int depth = Axis(direction), right = Axis(corners[1] - corners[0]), up = Axis(corners[3] - corners[0]);
 			int width = Size[right], height = Size[up];
 			for(int d = 0; d < Size[depth]; d++) {
-				if (!FindFaces(start, side, depth, right, up, d)) continue;
+				if (!FindFaces(start, direction, depth, right, up, d)) continue;
 
 				for(int y = 0; y < height; y++)
 				for(int x = 0; x < width; x++) {
@@ -76,21 +107,40 @@ public class Chunk {
 				}
 			}
 		}
+		AddCrosses(result);
 		return result;
 	}
 
-	// Fills layer with ids of blocks visible from the given side, AIR where there is nothing to see
+	// Saplings and such: 2 crossed pictures, each one twice so it is visible from both sides
+	private void AddCrosses(Dictionary<int, List<(Vector3 pos, Vector2 uv)>> result) {
+		for(int x = startx; x < startx + SIZE; x++)
+		for(int y = 0; y < WorldManage.HEIGHT; y++)
+		for(int z = startz; z < startz + SIZE; z++) {
+			int block = WorldManage.WorldData[x, y, z];
+			if (block >= Block.All.Length || !Block.All[block].Cross) continue;
+			int id = Texture.Find(Block.All[block].Top);
+			if (!result.TryGetValue(id, out var verts)) result[id] = verts = new();
+			foreach (var (a, b) in new[] { ((0, 0), (1, 1)), ((1, 1), (0, 0)), ((0, 1), (1, 0)), ((1, 0), (0, 1)) }) {
+				Vector3[] corners = { new(a.Item1, 0, a.Item2), new(b.Item1, 0, b.Item2), new(b.Item1, 1, b.Item2), new(a.Item1, 1, a.Item2) };
+				foreach (int i in Triangles)
+					verts.Add((new Vector3(x, y, z) + corners[i], CornerUV[i]));
+			}
+		}
+	}
+
+	// Fills layer with textures of faces visible from the given direction, AIR where there is nothing to see
 	// AggressiveOptimization: .NET would start with a slow version of it, right when the whole world is being built
 	[MethodImpl(MethodImplOptions.AggressiveOptimization)]
-	private static bool FindFaces(Vector3 start, Vector3 side, int depth, int right, int up, int d) {
+	private static bool FindFaces(Vector3 start, Vector3 direction, int depth, int right, int up, int d) {
 		var world = MemoryMarshal.CreateReadOnlySpan(ref WorldManage.WorldData[0, 0, 0], WorldManage.WorldData.Length);
 		Vector3 first = start;
 		first[depth] += d;
 		int origin = (int)first.X * Stride[0] + (int)first.Y * Stride[1] + (int)first.Z;
-		Vector3 next = first + side;
+		Vector3 next = first + direction;
 		bool worldedge = !WorldManage.InWorld((int)next.X, (int)next.Y, (int)next.Z);
-		int neighbour = (int)side[depth] * Stride[depth];
+		int neighbour = (int)direction[depth] * Stride[depth];
 		int width = Size[right], height = Size[up], stride = Stride[right];
+		byte[] textures = direction.Y > 0 ? top : direction.Y < 0 ? bottom : side;
 		bool found = false;
 		int i = 0;
 		for(int y = 0; y < height; y++) {
@@ -98,8 +148,10 @@ public class Chunk {
 			for(int x = 0; x < width; x++, block += stride) {
 				byte id = world[block];
 				if (id != WorldManage.AIR) {
-					if (!worldedge && world[block + neighbour] != WorldManage.AIR) id = WorldManage.AIR;
-					else found = true;
+					byte next_id = worldedge ? WorldManage.AIR : world[block + neighbour];
+					// Same blocks hide each other too, so you don't see walls inside of water
+					id = opaque[next_id] || next_id == id ? WorldManage.AIR : textures[id];
+					found |= id != WorldManage.AIR;
 				}
 				layer[i++] = id;
 			}
@@ -139,8 +191,10 @@ public class Chunk {
 			+ plane.W >= 0;
 	}
 
-	public void Draw() {
+	// Water is see-through so it has to be drawn after everything else
+	public void Draw(bool onlywater) {
 		foreach (var (id, mesh) in meshes) {
+			if (id == water != onlywater) continue;
 			unsafe {
 				material.Maps[(int)MaterialMapIndex.Diffuse].Texture = Texture.map[id];
 			}

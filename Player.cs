@@ -134,7 +134,7 @@ private static float raystep = 0.2f;
 
 			if (x != lastX || y != lastY || z != lastZ) {
 				if (WorldManage.InWorld(x, y, z)) {
-					if (WorldManage.IsSolid(x, y, z)) {
+					if (WorldManage.GetBlock(x, y, z) is { Fluid: false }) {
 						hit = true;
 						hitX = x; hitY = y; hitZ = z;
 						placeX = lastX; placeY = lastY; placeZ = lastZ;

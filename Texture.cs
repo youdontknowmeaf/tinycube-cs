@@ -16,19 +16,46 @@ public static class Texture {
 	private const string JarUrl = "https://launcher.mojang.com/v1/objects/54622801f5ef1bcc1549a842c5b04cb5d5583005/client.jar";
 	private const string JarSha1 = "54622801F5EF1BCC1549A842C5B04CB5D5583005";
 
-	// Our file, where it is in the jar and which 16x16 tile of that image it is
-	private static readonly (string file, string source, int x, int y)[] Classic = {
-		("./txt/grass.png", "terrain.png", 0, 0),
-		("./txt/cobblestone.png", "terrain.png", 0, 1),
-		("./txt/planks.png", "terrain.png", 4, 0),
-		("./txt/bricks.png", "terrain.png", 7, 0),
-		("./txt/snow.png", "terrain.png", 15, 4), // white wool, classic has no snow
-		("./txt/crosshair.png", "gui/icons.png", 0, 0),
+	// Our file in txt (without .png), where it is in the jar, which 16x16 tile of that image it is
+	// and a plain color for when there is no file. Position on this list = position in map
+	private static readonly (string name, string source, int x, int y, Color plain)[] Classic = {
+		("grass", "terrain.png", 0, 0, Color.Green),
+		("cobblestone", "terrain.png", 0, 1, Color.Gray),
+		("planks", "terrain.png", 4, 0, Color.Beige),
+		("bricks", "terrain.png", 7, 0, Color.Maroon),
+		("snow", "terrain.png", 15, 4, Color.LightGray), // white wool, classic has no snow
+		("stone", "terrain.png", 1, 0, Color.Gray),
+		("dirt", "terrain.png", 2, 0, Color.Brown),
+		("grass_side", "terrain.png", 3, 0, Color.Brown),
+		("sapling", "terrain.png", 15, 0, Color.Lime),
+		("bedrock", "terrain.png", 1, 1, Color.DarkGray),
+		("water", "terrain.png", 14, 0, Color.Blue),
+		("lava", "terrain.png", 14, 1, Color.Orange),
+		("sand", "terrain.png", 2, 1, Color.Yellow),
+		("gravel", "terrain.png", 3, 1, Color.Gray),
+		("gold_ore", "terrain.png", 0, 2, Color.Gold),
+		("iron_ore", "terrain.png", 1, 2, Color.Pink),
+		("coal_ore", "terrain.png", 2, 2, Color.DarkGray),
+		("log", "terrain.png", 4, 1, Color.DarkBrown),
+		("log_top", "terrain.png", 5, 1, Color.Beige),
+		("leaves", "terrain.png", 6, 1, Color.DarkGreen),
+		("crosshair", "gui/icons.png", 0, 0, Color.Black), // has to be last, it's not a block
 	};
+
+	private static string PathOf(string name) {
+		return $"./txt/{name}.png";
+	}
+
+	// Position in map
+	public static byte Find(string name) {
+		int i = Array.FindIndex(Classic, t => t.name == name);
+		if (i < 0) throw new ArgumentException($"There is no texture called {name} in Texture.cs");
+		return (byte)i;
+	}
 
 	// Gets textures that are missing from txt, never touches the ones that are already there
 	private static void DownloadMissing() {
-		var missing = Classic.Where(t => !File.Exists(t.file)).ToList();
+		var missing = Classic.Where(t => !File.Exists(PathOf(t.name))).ToList();
 		if (missing.Count == 0) return;
 		try {
 			Console.WriteLine("[Texture] Downloading classic textures from Mojang...");
@@ -39,7 +66,7 @@ public static class Texture {
 
 			using var jar = new ZipArchive(new MemoryStream(data));
 			Directory.CreateDirectory("./txt");
-			foreach (var (file, source, x, y) in missing) {
+			foreach (var (name, source, x, y, _) in missing) {
 				using var png = new MemoryStream();
 				using (var entry = jar.GetEntry(source)!.Open()) entry.CopyTo(png);
 				Image image = Raylib.LoadImageFromMemory(".png", png.ToArray());
@@ -48,7 +75,7 @@ public static class Texture {
 					Raylib.ImageColorTint(ref image, Color.Black);
 					Raylib.ImageResizeNN(ref image, 96, 96);
 				}
-				Raylib.ExportImage(image, file);
+				Raylib.ExportImage(image, PathOf(name));
 				Raylib.UnloadImage(image);
 			}
 		}
@@ -61,26 +88,18 @@ public static class Texture {
 Directory.SetCurrentDirectory(AppContext.BaseDirectory); //fix
 		DownloadMissing();
 		// crosshair n other useless shit will go here.
-		crosshair = Raylib.LoadTexture("./txt/crosshair.png");
+		crosshair = Raylib.LoadTexture(PathOf("crosshair"));
 		
 		// txts
 		atlas[69] = "NIL";
-		map[0] = Raylib.LoadTexture("./txt/grass.png"); loaded[0] = true;
-		atlas[0] = "Grass";
-		map[1] = Raylib.LoadTexture("./txt/cobblestone.png"); loaded[1] = true;
-		atlas[1] = "Stone";
-		map[2] = Raylib.LoadTexture("./txt/planks.png"); loaded[2] = true;
-		atlas[2] = "Planks";
-		map[3] = Raylib.LoadTexture("./txt/bricks.png"); loaded[3] = true;
-		atlas[3] = "Bricks";
-		map[4] = Raylib.LoadTexture("./txt/snow.png"); loaded[4] = true;
-		atlas[4] = "Snow";
-
-		// No texture = black block, so use plain colors when there is nothing better
-		Color[] plain = { Color.Green, Color.Gray, Color.Beige, Color.Maroon, Color.LightGray };
-		for(int i = 0; i < plain.Length; i++) {
+		for(int i = 0; i < Block.All.Length; i++)
+			atlas[i] = Block.All[i].Name;
+		for(int i = 0; i < Classic.Length - 1; i++) {
+			map[i] = Raylib.LoadTexture(PathOf(Classic[i].name)); loaded[i] = true;
 			if (map[i].Id != 0) continue;
-			Image image = Raylib.GenImageChecked(16, 16, 8, 8, plain[i], Raylib.ColorBrightness(plain[i], -0.1f));
+			// No texture = black block, so use a plain color when there is nothing better
+			Color plain = Classic[i].plain;
+			Image image = Raylib.GenImageChecked(16, 16, 8, 8, plain, Raylib.ColorBrightness(plain, -0.1f));
 			map[i] = Raylib.LoadTextureFromImage(image);
 			Raylib.UnloadImage(image);
 		}

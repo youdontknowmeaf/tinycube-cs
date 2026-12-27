@@ -6,7 +6,7 @@ public static class WorldManage {
 	public const int CHUNKS = 8; // per side
 	public const int SIZE = CHUNKS * Chunk.SIZE; // X and Z
 	public const int HEIGHT = 64;
-	public const int AIR = 69;
+	public const byte AIR = 69;
 	private const int SNOW_HEIGHT = 34;
 
 	public static byte[,,] WorldData = new byte[SIZE, HEIGHT, SIZE];
@@ -44,7 +44,9 @@ public static class WorldManage {
 		// Skip chunks that are not on the screen
 		Matrix4x4 viewprojection = Rlgl.GetMatrixProjection() * Rlgl.GetMatrixModelview();
 		foreach (Chunk chunk in chunks)
-			if (chunk.Visible(viewprojection)) chunk.Draw();
+			if (chunk.Visible(viewprojection)) chunk.Draw(false);
+		foreach (Chunk chunk in chunks)
+			if (chunk.Visible(viewprojection)) chunk.Draw(true);
 	}
 
 	public static void Unload() {
@@ -56,15 +58,22 @@ public static class WorldManage {
 		return x >= 0 && x < SIZE && y >= 0 && y < HEIGHT && z >= 0 && z < SIZE;
 	}
 
-	// Everything outside of the world counts as air
+	// What is there? null = air, everything outside of the world counts as air
+	public static Block.Kind? GetBlock(int x, int y, int z) {
+		if (!InWorld(x, y, z)) return null;
+		int id = WorldData[x, y, z];
+		return id < Block.All.Length ? Block.All[id] : null;
+	}
+
+	// Can't walk through it
 	public static bool IsSolid(int x, int y, int z) {
-		return InWorld(x, y, z) && WorldData[x, y, z] != AIR;
+		return GetBlock(x, y, z) is { Solid: true };
 	}
 
 	// Y of the first free spot above all blocks
 	public static int GroundHeight(int x, int z) {
 		int y = HEIGHT;
-		while (y > 0 && !IsSolid(x, y - 1, z)) y--;
+		while (y > 0 && WorldData[x, y - 1, z] == AIR) y--;
 		return y;
 	}
 

@@ -26,9 +26,9 @@ The engine works by wrapping Raylib's functions into helpers and adding things l
 - **Face culling** > Only block faces that touch air are put in the mesh. Placing or destroying a block rebuilds its chunk.
 - **Greedy meshing** > Neighbouring faces with the same texture are merged into one big rectangle with the texture repeating on it, so there is a lot less to draw.
 - **Chunks** > The world is split into 16x16 chunks (as tall as the world), each with its own meshes, so changing a block doesn't rebuild everything. Chunks that are not on the screen are not drawn.
-- **Player** > Raylib's Pro camera (UpdateCameraPro) + space/shift for alternating height. F3 switches between flying and walking (gravity, collisions, space to jump). Can move around, place and destroy blocks.
+- **Player** > Raylib's Pro camera (UpdateCameraPro) + space/shift for alternating height. Creative flies, survival walks (gravity, collisions, space to jump), you can switch it in the settings. Can move around, place and destroy blocks.
 - **Textures** > All textures are loaded on start in a array called map and checks their 'loaded' bool to true. Missing ones are downloaded on start (see Textures below), without internet you get plain colors instead.
-- **Cubes** > Cubes are just numbers in WorldData telling which texture they use. eg. if the number is 0 - they will use map[0], if it is 1 their texture will be map[1]. 69 means air.
+- **Blocks** > Blocks are just numbers in WorldData, the number is the block's position in Block.All. 69 means air. To add a block add a line there (Block.cs), and its texture in Texture.cs. Blocks can have a diffrent texture on each side, be see-through, fluid or be 2 crossed pictures like a sapling.
 - **Menu and info class** > Menu is activated by pressing O and allows player to change current block. It also displays info from info class such as currently used license, list of programmers, etc.
 
 That's about it for now, I want to add more textures and functions especially regarding player. I also want to add the ability to edit the game's/engine's settings with a .yaml/.toml/.json so creating games is easier + modding and user's customisation should be easier (no need to recompile). I try to make the engine as modular as possible so you can replace some files 'n' shit to kinda have modding support but I work on this in my free time so the progress goes like blood from nose lol.
@@ -41,9 +41,10 @@ That's about it for now, I want to add more textures and functions especially re
 
 # Textures
 On start the game looks for these files in the `txt` folder next to the executable. The ones that are missing are taken out of Minecraft Classic 0.30, downloaded from Mojang's official server, and saved there so it only happens once:
-- grass.png
-- cobblestone.png
-- planks.png
+- grass.png, grass_side.png, dirt.png, stone.png, cobblestone.png, bedrock.png
+- planks.png, log.png, log_top.png, leaves.png, sapling.png
+- sand.png, gravel.png, gold_ore.png, iron_ore.png, coal_ore.png
+- water.png, lava.png
 - bricks.png
 - snow.png (white wool, classic has no snow)
 - crosshair.png
