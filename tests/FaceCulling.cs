@@ -97,3 +97,15 @@ for(int z = 0; z < WorldManage.SIZE; z++) {
 			throw new Exception($"unknown block at {x}, {y}, {z}");
 }
 Console.WriteLine("OK world gen");
+
+// Inventory: counts only in survival, never below 0
+Player.flying = true;
+Player.CountBlock(Block.COBBLESTONE, 1);
+if (Player.Inventory[Block.COBBLESTONE] != 0) throw new Exception("creative should not count blocks");
+Player.flying = false;
+Player.CountBlock(Block.COBBLESTONE, 1);
+if (Player.Inventory[Block.COBBLESTONE] != 1) throw new Exception("broken block was not counted");
+Player.CountBlock(Block.COBBLESTONE, -1);
+Player.CountBlock(Block.COBBLESTONE, -1);
+if (Player.Inventory[Block.COBBLESTONE] != 0) throw new Exception("inventory went below 0");
+Console.WriteLine("OK inventory");

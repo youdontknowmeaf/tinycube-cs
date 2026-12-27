@@ -6,10 +6,14 @@ namespace tinycube;
 public static class Actions {
 
 public static void scan_actions(int hitX, int hitY, int hitZ, int placeX, int placeY, int placeZ) {
-	if (Raylib.IsMouseButtonPressed(MouseButton.Left) && WorldManage.WorldData[hitX, hitY, hitZ] != Block.BEDROCK)
+	if (Raylib.IsMouseButtonPressed(MouseButton.Left) && WorldManage.WorldData[hitX, hitY, hitZ] != Block.BEDROCK) {
+		Player.CountBlock(WorldManage.WorldData[hitX, hitY, hitZ], 1);
 		WorldManage.SetBlock(hitX, hitY, hitZ, WorldManage.AIR);
-	if (Raylib.IsMouseButtonPressed(MouseButton.Right))
+	}
+	if (Raylib.IsMouseButtonPressed(MouseButton.Right) && WorldManage.InWorld(placeX, placeY, placeZ)) {
+		Player.CountBlock(Texture.CurrentBlock, -1);
 		WorldManage.SetBlock(placeX, placeY, placeZ, Texture.CurrentBlock);
+	}
 }
 
 public static void scan_keys_block() {

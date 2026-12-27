@@ -19,6 +19,9 @@ private static float walkspeed = 5.4f;
 private static float sensitivity = 0.17f; // degrees per pixel
 
 public static bool flying = true;
+
+// How many of each block the player has, the index is the block's id: Inventory[Block.COBBLESTONE]
+public static int[] Inventory = new int[Block.All.Length];
 private static float vely = 0.0f; // falling/jumping speed
 private static float gravity = 25.0f;
 private static float jumpspeed = 8.0f; // a bit over 1 block high
@@ -45,6 +48,11 @@ private static float raystep = 0.2f;
                         FovY = FOV,
                         Projection = CameraProjection.Perspective
                 };
+	}
+
+	// +1 when a block was broken, -1 when placed. Only survival counts and it never goes below 0
+	public static void CountBlock(int id, int change) {
+		if (!flying) Inventory[id] = Math.Max(0, Inventory[id] + change);
 	}
 
 	private static int Cell(float f) {
