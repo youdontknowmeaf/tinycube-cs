@@ -22,7 +22,7 @@ Expect a lot of changes if you decide to use it.
 
 # Explaining the engine
 The engine works by wrapping Raylib's functions into helpers and adding things like texture management by myself so I don't want to call it just a wrapper.
-- **World gen** > Makes hills out of perlin noise: stone with dirt and grass on top (or snow if it is high enough), lakes with sand around them, ores, gravel and lava in the stone, trees and bedrock on the bottom. It's all in WorldGen.cs.
+- **World gen** > Makes hills out of perlin noise: stone with dirt and grass on top (or snow if it is high enough), lakes with sand around them, ores, gravel and lava in the stone, trees and bedrock on the bottom. It's all in WorldGen.cs, world.json changes how it looks (see below).
 - **Face culling** > Only block faces that touch air are put in the mesh. Placing or destroying a block rebuilds its chunk.
 - **Greedy meshing** > Neighbouring faces with the same texture are merged into one big rectangle with the texture repeating on it, so there is a lot less to draw.
 - **Chunks** > The world is split into 16x16 chunks (as tall as the world), each with its own meshes, so changing a block doesn't rebuild everything. Chunks that are not on the screen are not drawn.
@@ -32,6 +32,16 @@ The engine works by wrapping Raylib's functions into helpers and adding things l
 - **Menu and info class** > Menu is activated by pressing O and allows player to change current block. It also displays info from info class such as currently used license, list of programmers, etc.
 
 That's about it for now, I want to add more textures and functions especially regarding player. I also want to add the ability to edit the game's/engine's settings with a .yaml/.toml/.json so creating games is easier + modding and user's customisation should be easier (no need to recompile). I try to make the engine as modular as possible so you can replace some files 'n' shit to kinda have modding support but I work on this in my free time so the progress goes like blood from nose lol.
+
+# World properties
+On first start the game makes a `world.json` next to the executable. Change it and start the game again:
+- **Seed** > The same number gives the same world. `null` = random one every time (the console shows which one you got)
+- **Chunks** > Size of the world in chunks (16 blocks), 1 to 32. 8 = 128x128 blocks
+- **Height** > 32 to 256
+- **WaterLevel** > 0 = no water
+- **SnowHeight** > Grass is replaced with snow from here up
+- **TreesPerChunk** > 0 to 50
+- **HillSize** > Bigger = wider and smoother hills, 8 to 1000
 
 # FAQ
 - **Where do the textures come from?**

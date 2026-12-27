@@ -3,9 +3,9 @@ using System.Numerics;
 
 namespace tinycube;
 public static class WorldManage { 
-	public const int CHUNKS = 8; // per side
-	public const int SIZE = CHUNKS * Chunk.SIZE; // X and Z
-	public const int HEIGHT = 64;
+	public static readonly int CHUNKS = WorldProperties.Current.Chunks; // per side
+	public static readonly int SIZE = CHUNKS * Chunk.SIZE; // X and Z
+	public static readonly int HEIGHT = WorldProperties.Current.Height;
 	public const byte AIR = 69;
 
 	public static byte[,,] WorldData = new byte[SIZE, HEIGHT, SIZE];

@@ -2,14 +2,13 @@ using Raylib_cs;
 
 namespace tinycube;
 
-// Fills WorldManage.WorldData with a new world
+// Fills WorldManage.WorldData with a new world. Numbers you may want to change are in world.json
 public static class WorldGen {
-	private const int WaterLevel = 18, SnowHeight = 34, TreesPerChunk = 2;
-	private const float HillSize = 42.0f; // bigger = wider and smoother hills
+	private static readonly WorldProperties props = WorldProperties.Current;
 	private static Random random = new Random();
 
 	public static void Generate() {
-		int seed = Random.Shared.Next();
+		int seed = props.Seed ?? Random.Shared.Next();
 		Console.WriteLine($"[World] Seed: {seed}");
 		random = new Random(seed);
 
@@ -20,14 +19,14 @@ public static class WorldGen {
 		Veins(Block.GRAVEL, area * 2);
 		Veins(Block.GOLD_ORE, area);
 		Veins(Block.LAVA, area / 2);
-		for(int i = 0; i < area * TreesPerChunk; i++)
+		for(int i = 0; i < area * props.TreesPerChunk; i++)
 			Tree(random.Next(2, WorldManage.SIZE - 2), random.Next(2, WorldManage.SIZE - 2));
 	}
 
 	// Hills made out of perlin noise
 	private static void Terrain() {
 		int size = WorldManage.SIZE;
-		Image noise = Raylib.GenImagePerlinNoise(size, size, random.Next(10000), random.Next(10000), size / HillSize);
+		Image noise = Raylib.GenImagePerlinNoise(size, size, random.Next(10000), random.Next(10000), size / props.HillSize);
 		for(int x = 0; x < size; x++)
 		for(int z = 0; z < size; z++) {
 			int top = Raylib.GetImageColor(noise, x, z).R * (WorldManage.HEIGHT - 16) / 255; // 16 blocks left to build above
@@ -39,11 +38,11 @@ public static class WorldGen {
 
 	private static byte Layer(int y, int top) {
 		if (y == 0) return Block.BEDROCK;
-		if (y > top) return y <= WaterLevel ? Block.WATER : WorldManage.AIR;
+		if (y > top) return y <= props.WaterLevel ? Block.WATER : WorldManage.AIR;
 		if (y < top - 3) return Block.STONE;
-		if (top <= WaterLevel) return Block.SAND; // beaches and bottom of lakes
+		if (top <= props.WaterLevel) return Block.SAND; // beaches and bottom of lakes
 		if (y < top) return Block.DIRT;
-		return top >= SnowHeight ? Block.SNOW : Block.GRASS;
+		return top >= props.SnowHeight ? Block.SNOW : Block.GRASS;
 	}
 
 	// Blobs of 10 to 30 blocks inside of stone
