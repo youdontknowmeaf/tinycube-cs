@@ -70,6 +70,11 @@ public static class WorldManage {
 		return GetBlock(x, y, z) is { Solid: true };
 	}
 
+	// Water or lava
+	public static bool IsFluid(int x, int y, int z) {
+		return GetBlock(x, y, z) is { Fluid: true };
+	}
+
 	// Y of the first free spot above all blocks
 	public static int GroundHeight(int x, int z) {
 		int y = HEIGHT;

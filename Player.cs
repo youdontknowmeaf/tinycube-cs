@@ -22,6 +22,7 @@ public static bool flying = true;
 private static float vely = 0.0f; // falling/jumping speed
 private static float gravity = 25.0f;
 private static float jumpspeed = 8.0f; // a bit over 1 block high
+private static float swimspeed = 3.0f;
 private static float maxfall = 18.0f; // at the max frame time that is under 1 block, so no falling through the floor
 
 // Player's body around the camera
@@ -87,6 +88,12 @@ private static float raystep = 0.2f;
 		bool onground = Collides(pos with { Y = pos.Y - 0.01f });
 		if (onground && Actions.scan_key_jump()) vely = jumpspeed;
 		vely = MathF.Max(vely - gravity * dt, -maxfall);
+
+		if (WorldManage.IsFluid(Cell(pos.X), Cell(pos.Y + bodymin.Y), Cell(pos.Z))) {
+			bool blocked = pos.X != to.X || pos.Z != to.Z;
+			if (!Actions.scan_key_jump()) vely = -swimspeed / 2; // sinking
+			else vely = blocked ? jumpspeed : swimspeed; // the jump is for climbing out on the shore
+		}
 
 		float newy = pos.Y + vely * dt;
 		if (!Collides(pos with { Y = newy })) {
