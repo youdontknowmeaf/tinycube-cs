@@ -36,8 +36,10 @@ public static class Program {
 
 		WorldManage.InitWorld();
 		Player.Init();
-
-		while (!Raylib.WindowShouldClose()) {
+		
+		TitleScreen.Update();
+		
+		while (!Raylib.WindowShouldClose() && !Helper.should_quit) {
 			Raylib.BeginDrawing();
 			Raylib.ClearBackground(Color.RayWhite);
 			if (!Menu.generalmenu && !Menu.settingsmenu) Player.Update();

@@ -108,7 +108,92 @@ public static class Menu {
 			} } ImGui.End();
 		rlImGui.End();
 	}
-	
+
+	private static bool tmp_bm_worldflat = false;
+	private static bool tmp_bm_randseed = true;
+	private static int tmp_bm_seed = 0;
+	private static bool tmp_bm_showadv = false;
+	private static int tmp_bm_waterlevel = 18;
+	private static int tmp_bm_snowlevel = 34;
+	private static int tmp_bm_chunks = 8;
+	private static int tmp_bm_height = 64;
+	private static int tmp_bm_treesperchunk = 2;
+	private static float tmp_bm_hillsize = 42.0f;
+	public static int BootMenu()
+	{
+		int result = -1;
+		UpdateFontScale();
+		rlImGui.Begin();
+		if (ImGui.Begin($"TinyCube {Info.Version}"))
+		{
+			ImGui.Text("Welcome to TinyCube (C#)");
+			ImGui.Text($"Version: {Info.Version}");
+			ImGui.Separator();
+			ImGui.Text("World settings:");
+			if(ImGui.RadioButton("Superflat world", tmp_bm_worldflat)) tmp_bm_worldflat = true;
+			if(ImGui.RadioButton("Classic world", !tmp_bm_worldflat)) tmp_bm_worldflat = false;
+			if (!tmp_bm_worldflat)
+			{
+				ImGui.Text("Seed:");
+				if (ImGui.RadioButton("Random seed", tmp_bm_randseed)) tmp_bm_randseed = true;
+				ImGui.SameLine();
+				if (ImGui.RadioButton("Set seed", !tmp_bm_randseed)) tmp_bm_randseed = false;
+				if (!tmp_bm_randseed) ImGui.InputInt("Seed", ref tmp_bm_seed);
+			}
+
+			ImGui.Separator();
+				ImGui.Text("Advanced settings:");
+				if(ImGui.RadioButton("Show", tmp_bm_showadv)) tmp_bm_showadv = true;
+				ImGui.SameLine();
+				if(ImGui.RadioButton("Hide", !tmp_bm_showadv)) tmp_bm_showadv = false;
+				if (tmp_bm_showadv)
+				{
+					ImGui.InputInt("Water level", ref tmp_bm_waterlevel);
+					ImGui.TextDisabled("Y at which water generates");
+					ImGui.InputInt("Snow level", ref tmp_bm_snowlevel);
+					ImGui.TextDisabled("Y at which grass turns into snow");
+					ImGui.SliderInt("Chunks", ref tmp_bm_chunks, 1, 32);
+					ImGui.TextDisabled("World size in chunks");
+					ImGui.SliderInt("Height", ref tmp_bm_height, 32, 256);
+					ImGui.TextDisabled("Max world height");
+					ImGui.SliderInt("Trees per chunk", ref tmp_bm_treesperchunk, 0, 50);
+					ImGui.TextDisabled("Ammount of trees per chunk (0 = no trees)");
+					ImGui.SliderFloat("Hill size", ref tmp_bm_hillsize, 8.0f, 1000.0f);
+					ImGui.TextDisabled("bigger = wider and smoother hills");
+				}
+
+				ImGui.Separator();
+
+				if (ImGui.Button("Play"))
+				{
+
+					result = 1;
+				}
+				ImGui.SameLine();
+				if (ImGui.Button("Save"))
+				{
+
+					result = 2;
+				}
+				ImGui.SameLine();
+				if (ImGui.Button("Reset"))
+				{
+
+					result = 2;
+				}
+				ImGui.SameLine();
+				if (ImGui.Button("Exit"))
+				{
+
+					result = 0;
+				}
+				
+			
+		} ImGui.End();
+		rlImGui.End();
+		return result;
+	}
+
 	private static void UpdateFontScale() {
 		int w = Raylib.GetScreenWidth();
 		int h = Raylib.GetScreenHeight();
