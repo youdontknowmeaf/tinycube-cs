@@ -56,7 +56,7 @@ public static class Program {
 			if (Menu.generalmenu) Menu.GeneralMenuUpdate();
 			else if (Menu.settingsmenu) Menu.SettingsMenuUpdate();
 
-			Raylib.DrawText($"Current block: {Texture.atlas[Texture.CurrentBlock]}\nFPS: {Raylib.GetFPS()}\nMenus: 'O' - blocks select, 'P' - Settings\n'F3' - {(Player.flying ? "flying" : "walking")}",
+			Raylib.DrawText($"Current block: {Texture.atlas[Texture.CurrentBlock]}\nFPS: {Raylib.GetFPS()}\nMenus: 'O' - blocks select, 'P' - Settings\nGamemode: {(Player.flying ? "Creative" : "Survival")}",
 				10, 10, 
 				(int)(Math.Min(Raylib.GetScreenWidth(), Raylib.GetScreenHeight()) * 0.03f),
 				Color.Black);
