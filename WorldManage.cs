@@ -77,9 +77,25 @@ public static class WorldManage {
 		return y;
 	}
 
+	// Drops sand and gravel at y and right above it, straight to the bottom like in 0.0.14a
+	public static void Fall(int x, int y, int z) {
+		for(int from = y; from < HEIGHT; from++) {
+			if (GetBlock(x, from, z) is not { Falls: true }) {
+				if (from == y) continue; // could be a hole that was just dug
+				return;
+			}
+			int to = from;
+			while (to > 0 && !IsSolid(x, to - 1, z)) to--;
+			if (to == from) continue;
+			WorldData[x, to, z] = WorldData[x, from, z];
+			WorldData[x, from, z] = AIR;
+		}
+	}
+
 	public static void SetBlock(int x, int y, int z, int id) {
 		if (!InWorld(x, y, z)) return;
 		WorldData[x, y, z] = (byte)id;
+		Fall(x, y, z);
 		int cx = x / Chunk.SIZE, cz = z / Chunk.SIZE;
 		chunks[cx, cz].Rebuild();
 		// A block on the chunk's edge also changes faces of the chunk next to it

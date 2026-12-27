@@ -13,6 +13,7 @@ public static class Block {
 		public bool Solid = true;   // can't walk through it
 		public bool Opaque = true;  // hides faces of blocks next to it
 		public bool Fluid = false;  // you swim in it and can't aim at it
+		public bool Falls = false;  // like sand
 		public bool Cross = false;  // 2 crossed pictures instead of a cube
 	}
 
@@ -28,8 +29,8 @@ public static class Block {
 		new("Bedrock", "bedrock"),
 		new("Water", "water") { Solid = false, Opaque = false, Fluid = true },
 		new("Lava", "lava") { Solid = false, Fluid = true },
-		new("Sand", "sand"),
-		new("Gravel", "gravel"),
+		new("Sand", "sand") { Falls = true },
+		new("Gravel", "gravel") { Falls = true },
 		new("Gold ore", "gold_ore"),
 		new("Iron ore", "iron_ore"),
 		new("Coal ore", "coal_ore"),

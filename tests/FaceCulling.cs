@@ -58,6 +58,19 @@ Clear();
 WorldManage.WorldData[5, 5, 5] = WorldManage.WorldData[6, 5, 5] = Block.WATER;
 Check("2 waters", 10, 6);
 
+// Falling: sand and gravel on it land in order, stone above stays
+Clear();
+WorldManage.WorldData[5, 0, 5] = Block.STONE;
+WorldManage.WorldData[5, 1, 5] = Block.WATER;
+WorldManage.WorldData[5, 8, 5] = Block.SAND;
+WorldManage.WorldData[5, 9, 5] = Block.GRAVEL;
+WorldManage.WorldData[5, 10, 5] = Block.STONE;
+WorldManage.Fall(5, 7, 5); // like after digging a hole under them
+if (WorldManage.WorldData[5, 1, 5] != Block.SAND || WorldManage.WorldData[5, 2, 5] != Block.GRAVEL
+	|| WorldManage.WorldData[5, 8, 5] != WorldManage.AIR || WorldManage.WorldData[5, 9, 5] != WorldManage.AIR
+	|| WorldManage.WorldData[5, 10, 5] != Block.STONE) throw new Exception("falling is broken");
+Console.WriteLine("OK falling");
+
 // Random mess, compared with counting faces one by one
 var random = new Random(1);
 for(int x = 0; x < WorldManage.SIZE; x++)
