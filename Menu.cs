@@ -12,7 +12,7 @@ public static class Menu {
 	private static bool tmp_vsync = Settings.vsync;
 	private static bool tmp_fullscreen = Settings.fullscreen;
 
-	private static bool fps_limit = true;
+	private static bool fps_limit = Settings.fps_limit;
 
 	private static float tmp_fov = Player.FOV;
 		
@@ -89,13 +89,13 @@ public static class Menu {
 			ImGui.SameLine();
 			if(ImGui.RadioButton("Capped", fps_limit)) fps_limit = true;
 			if(fps_limit) ImGui.DragInt("FPS", ref tmp_fps, 1f, 1, 1024);
-			else tmp_fps = 2000000;
 			ImGui.Separator();
 			if (ImGui.Button("Save"))
 			{
 				Settings.vsync = tmp_vsync;
 				Settings.fullscreen = tmp_fullscreen;
 				Settings.FPS = tmp_fps;
+				Settings.fps_limit = fps_limit;
 				Settings.tmp_FOV = tmp_fov;
 				Settings.Save();
 			}
@@ -105,6 +105,7 @@ public static class Menu {
 				Settings.vsync = tmp_vsync;
 				Settings.fullscreen = tmp_fullscreen;
 				Settings.FPS = tmp_fps;
+				Settings.fps_limit = fps_limit;
 				Settings.tmp_FOV = tmp_fov;
 				Settings.Apply();
 			} } ImGui.End();

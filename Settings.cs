@@ -8,6 +8,7 @@ public static class Settings
     public static bool vsync { get; set; } = false;
     public static bool fullscreen { get; set; } = false;
     public static int FPS { get; set; } = 1024;
+    public static bool fps_limit { get; set; } = true;
     
     public static float tmp_FOV { get; set; } = 45.0f;
     
@@ -41,7 +42,9 @@ public static class Settings
 
             vsync = data.VSync;
             fullscreen = data.Fullscreen;
-            FPS = Math.Clamp(data.FPS, 0, 1024);
+            FPS = Math.Clamp(data.FPS, 1, 1024);
+            fps_limit = data.FpsLimit;
+            Player.flying = data.Creative;
             tmp_FOV = Math.Clamp(data.tmp_FOV, 1.0f, 110.0f);
             Player.FOV = tmp_FOV;
             Player.Camera.FovY = tmp_FOV;
@@ -57,7 +60,7 @@ public static class Settings
         string path = GetSettingsPath();
         try
         {
-            var data = new SettingsData(vsync, fullscreen, FPS, tmp_FOV);
+            var data = new SettingsData(vsync, fullscreen, FPS, tmp_FOV, fps_limit, Player.flying);
             string json = JsonSerializer.Serialize(data, JsonOptions);
             File.WriteAllText(path, json);
         }
@@ -71,7 +74,7 @@ public static class Settings
     {
         ToggleFullscreen();
         ToggleVSync();
-        Raylib.SetTargetFPS(FPS);
+        Raylib.SetTargetFPS(fps_limit ? FPS : 0); // 0 = no limit
         Player.FOV = tmp_FOV;
         Player.Camera.FovY = tmp_FOV;
     }
@@ -105,5 +108,5 @@ public static class Settings
         Load();
     }
     
-    private record SettingsData(bool VSync = false, bool Fullscreen = false, int FPS = 1024, float tmp_FOV = 45.0f);
+    private record SettingsData(bool VSync = false, bool Fullscreen = false, int FPS = 1024, float tmp_FOV = 45.0f, bool FpsLimit = true, bool Creative = true);
 }
