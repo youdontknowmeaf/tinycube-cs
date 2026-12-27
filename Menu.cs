@@ -12,6 +12,8 @@ public static class Menu {
 	private static bool tmp_vsync = Settings.vsync;
 	private static bool tmp_fullscreen = Settings.fullscreen;
 
+	private static bool fps_limit = true;
+
 	private static float tmp_fov = Player.FOV;
 		
 	public static void Init() {
@@ -40,6 +42,8 @@ public static class Menu {
 
 	private static string funfov(float f)
 	{
+		if (f < 25)
+			return "Partial blindness";
 		if (f < 105)
 			return f.ToString();
 		else
@@ -53,7 +57,12 @@ public static class Menu {
 			ImGui.Separator();
 			ImGui.Text("Game");
 			ImGui.Separator();
+			ImGui.Text("Field of view");
 			ImGui.SliderFloat("FOV", ref tmp_fov, 1.0f, 110.0f, funfov(tmp_fov));
+			ImGui.Text("Gamemode");
+			if(ImGui.RadioButton("Creative", Player.flying)) Player.flying = true;
+			ImGui.SameLine();
+			if(ImGui.RadioButton("Survival", !Player.flying)) Player.flying = false;
 			ImGui.Separator();
 			ImGui.Text("Application");
 			ImGui.Separator();
@@ -68,7 +77,11 @@ public static class Menu {
 			if(ImGui.RadioButton("Windowed", !tmp_fullscreen)) tmp_fullscreen = false;
 			ImGui.Separator();
 			ImGui.Text("FPS:");
-			ImGui.DragInt("FPS", ref tmp_fps, 1f, 1, 1024);
+			if(ImGui.RadioButton("Unlimitted", !fps_limit)) fps_limit = false;
+			ImGui.SameLine();
+			if(ImGui.RadioButton("Capped", fps_limit)) fps_limit = true;
+			if(fps_limit) ImGui.DragInt("FPS", ref tmp_fps, 1f, 1, 1024);
+			else tmp_fps = 2000000;
 			ImGui.Separator();
 			if (ImGui.Button("Save"))
 			{
