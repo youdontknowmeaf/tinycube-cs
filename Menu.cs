@@ -22,7 +22,6 @@ public static class Menu {
 		rlImGui.Setup(true);
 		UpdateFontScale();
 		Raylib.DisableCursor();
-		SetBootWorld(WorldProperties.Current);
 	}
 	
 	public static void GeneralMenuUpdate() {
@@ -110,39 +109,12 @@ public static class Menu {
 		rlImGui.End();
 	}
 
-	private static bool tmp_bm_worldflat = false;
-	private static bool tmp_bm_randseed = true;
-	private static int tmp_bm_seed = 0;
-	private static bool tmp_bm_showadv = false;
-	private static int tmp_bm_waterlevel = 18;
-	private static int tmp_bm_snowlevel = 34;
-	private static int tmp_bm_chunks = 8;
-	private static int tmp_bm_height = 64;
-	private static int tmp_bm_treesperchunk = 2;
-	private static float tmp_bm_hillsize = 42.0f;
-
-	// Puts these properties in the boot menu
-	private static void SetBootWorld(WorldProperties p) {
-		tmp_bm_worldflat = p.Superflat;
-		tmp_bm_randseed = p.Seed == null;
-		tmp_bm_seed = p.Seed ?? 0;
-		tmp_bm_waterlevel = p.WaterLevel;
-		tmp_bm_snowlevel = p.SnowHeight;
-		tmp_bm_chunks = p.Chunks;
-		tmp_bm_height = p.Height;
-		tmp_bm_treesperchunk = p.TreesPerChunk;
-		tmp_bm_hillsize = p.HillSize;
-	}
-
-	// What is set in the boot menu. Clamped because ctrl+click on a slider lets you type anything
-	private static WorldProperties GetBootWorld() {
-		return new WorldProperties(tmp_bm_randseed ? null : tmp_bm_seed, tmp_bm_chunks, tmp_bm_height, tmp_bm_waterlevel,
-			tmp_bm_snowlevel, tmp_bm_treesperchunk, tmp_bm_hillsize, tmp_bm_worldflat).Clamped();
-	}
+	private static bool show_advanced = false;
 
 	public static int BootMenu()
 	{
 		int result = -1;
+		WorldProperties world = WorldProperties.Current;
 		UpdateFontScale();
 		rlImGui.Begin();
 		if (ImGui.Begin($"TinyCube {Info.Version}"))
@@ -155,35 +127,35 @@ public static class Menu {
 			ImGui.SameLine();
 			if(ImGui.RadioButton("Survival", !Player.flying)) Player.flying = false;
 			ImGui.Text("World settings:");
-			if(ImGui.RadioButton("Superflat world", tmp_bm_worldflat)) tmp_bm_worldflat = true;
-			if(ImGui.RadioButton("Classic world", !tmp_bm_worldflat)) tmp_bm_worldflat = false;
-			if (!tmp_bm_worldflat)
+			if(ImGui.RadioButton("Superflat world", world.Superflat)) world.Superflat = true;
+			if(ImGui.RadioButton("Classic world", !world.Superflat)) world.Superflat = false;
+			if (!world.Superflat)
 			{
 				ImGui.Text("Seed:");
-				if (ImGui.RadioButton("Random seed", tmp_bm_randseed)) tmp_bm_randseed = true;
+				if (ImGui.RadioButton("Random seed", world.Seed == null)) world.Seed = null;
 				ImGui.SameLine();
-				if (ImGui.RadioButton("Set seed", !tmp_bm_randseed)) tmp_bm_randseed = false;
-				if (!tmp_bm_randseed) ImGui.InputInt("Seed", ref tmp_bm_seed);
+				if (ImGui.RadioButton("Set seed", world.Seed != null)) world.Seed ??= 0;
+				if (world.Seed is int seed && ImGui.InputInt("Seed", ref seed)) world.Seed = seed;
 			}
 
 			ImGui.Separator();
 				ImGui.Text("Advanced settings:");
-				if(ImGui.RadioButton("Show", tmp_bm_showadv)) tmp_bm_showadv = true;
+				if(ImGui.RadioButton("Show", show_advanced)) show_advanced = true;
 				ImGui.SameLine();
-				if(ImGui.RadioButton("Hide", !tmp_bm_showadv)) tmp_bm_showadv = false;
-				if (tmp_bm_showadv)
+				if(ImGui.RadioButton("Hide", !show_advanced)) show_advanced = false;
+				if (show_advanced)
 				{
-					ImGui.InputInt("Water level", ref tmp_bm_waterlevel);
+					ImGui.InputInt("Water level", ref world.WaterLevel);
 					ImGui.TextDisabled("Y at which water generates");
-					ImGui.InputInt("Snow level", ref tmp_bm_snowlevel);
+					ImGui.InputInt("Snow level", ref world.SnowHeight);
 					ImGui.TextDisabled("Y at which grass turns into snow");
-					ImGui.SliderInt("Chunks", ref tmp_bm_chunks, 1, 32);
+					ImGui.SliderInt("Chunks", ref world.Chunks, 1, 32);
 					ImGui.TextDisabled("World size in chunks");
-					ImGui.SliderInt("Height", ref tmp_bm_height, 32, 256);
+					ImGui.SliderInt("Height", ref world.Height, 32, 256);
 					ImGui.TextDisabled("Max world height");
-					ImGui.SliderInt("Trees per chunk", ref tmp_bm_treesperchunk, 0, 50);
+					ImGui.SliderInt("Trees per chunk", ref world.TreesPerChunk, 0, 50);
 					ImGui.TextDisabled("Ammount of trees per chunk (0 = no trees)");
-					ImGui.SliderFloat("Hill size", ref tmp_bm_hillsize, 8.0f, 1000.0f);
+					ImGui.SliderFloat("Hill size", ref world.HillSize, 8.0f, 1000.0f);
 					ImGui.TextDisabled("bigger = wider and smoother hills");
 				}
 
@@ -191,19 +163,19 @@ public static class Menu {
 
 				if (ImGui.Button("Play"))
 				{
-					WorldProperties.Current = GetBootWorld();
+					WorldProperties.Current = world.Clamped();
 					result = 1;
 				}
 				ImGui.SameLine();
 				if (ImGui.Button("Save"))
 				{
-					GetBootWorld().Save();
+					world.Clamped().Save();
 					Settings.Save(); // gamemode
 				}
 				ImGui.SameLine();
 				if (ImGui.Button("Reset"))
 				{
-					SetBootWorld(new WorldProperties());
+					WorldProperties.Current = new WorldProperties();
 					Player.flying = true;
 				}
 				ImGui.SameLine();
