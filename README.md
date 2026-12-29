@@ -65,11 +65,6 @@ Files that already exist are never overwritten, so to use your own textures just
 
 The downloaded textures are intellectual property of Mojang/Microsoft and distribution of them is illegal, so do NOT share the `txt` folder (or a build with it inside) after they were downloaded.
 
-To avoid copyright strikes from daddy MS I also drew my own textures inspired by MC Classic textures. [Here](https://minecraft.fandom.com/wiki/Terrain.png) is where I got the inspiration. Particularily I based the following textures on:
-- Grass - rd131655
-- (Cobble)Stone - rd131655
-- Planks - rd20090515
-- Snow - Java 0.0.14a (Unused white texture)
-- Bricks - Java 0.26
+To avoid copyright strikes from daddy MS the game automaticly pulls the official .jar for the textures on runtime so I dont package anything. [Here](https://minecraft.fandom.com/wiki/Terrain.png) is a inspiration you can use for your own texture packs. Put them in txt/!
 
 I condone making your own 16x16 textures!

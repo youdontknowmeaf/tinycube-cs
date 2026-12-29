@@ -57,7 +57,7 @@ public static class Menu {
 	{
 		UpdateFontScale();
 		rlImGui.Begin();
-		if (ImGui.Begin("Prefferences")) {
+		if (ImGui.Begin("Preferences")) {
 			ImGui.Text("Settings:");
 			ImGui.Separator();
 			ImGui.Text("Game");
