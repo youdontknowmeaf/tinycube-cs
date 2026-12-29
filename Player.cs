@@ -61,7 +61,7 @@ private static float raystep = 0.2f;
 		return (int)MathF.Floor(f);
 	}
 
-	private static bool Collides(Vector3 pos) {
+	public static bool Collides(Vector3 pos) {
 		Vector3 min = pos + bodymin, max = pos + bodymax;
 		for(int x = Cell(min.X); x <= Cell(max.X); x++)
 		for(int y = Cell(min.Y); y <= Cell(max.Y); y++)

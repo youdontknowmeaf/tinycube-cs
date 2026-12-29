@@ -109,3 +109,18 @@ Player.CountBlock(Block.COBBLESTONE, -1);
 Player.CountBlock(Block.COBBLESTONE, -1);
 if (Player.Inventory[Block.COBBLESTONE] != 0) throw new Exception("inventory went below 0");
 Console.WriteLine("OK inventory");
+
+// Mobs: run around without ending up inside of blocks or below the world
+for(int i = 0; i < 20; i++) {
+	var mob = new Mob();
+	Vector3 start = mob.Pos;
+	float moved = 0;
+	for(int tick = 0; tick < 2000; tick++) {
+		mob.Tick();
+		moved = MathF.Max(moved, Vector3.Distance(start, mob.Pos));
+		if (Player.Collides(mob.Pos + new Vector3(0, 1.6f, 0)) || mob.Pos.Y < -20)
+			throw new Exception($"mob is stuck at {mob.Pos}");
+	}
+	if (moved < 1) throw new Exception("mob doesn't move");
+}
+Console.WriteLine("OK mobs");

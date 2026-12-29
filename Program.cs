@@ -38,6 +38,7 @@ public static class Program {
 		if (!Helper.should_quit) {
 			WorldManage.InitWorld();
 			Player.Init();
+			Mob.InitMob();
 		}
 		
 		while (!Raylib.WindowShouldClose() && !Helper.should_quit) {
@@ -47,7 +48,9 @@ public static class Program {
 			Actions.ScanKeyQOL();
 			Menu.generalmenu = Actions.ScanKeyMenu();
 			Menu.settingsmenu = Actions.ScanKeySettings();
+			Mob.Update();
 			Raylib.BeginMode3D(Player.Camera);
+				Mob.Draw();
 				WorldManage.DrawWorld();
 			Raylib.EndMode3D();
 

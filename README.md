@@ -29,6 +29,7 @@ The engine works by wrapping Raylib's functions into helpers and adding things l
 - **Player** > Raylib's Pro camera (UpdateCameraPro) + space/shift for alternating height. Creative flies, survival walks (gravity, collisions, space to jump or swim), you can switch it in the settings. Can move around, place and destroy blocks.
 - **Textures** > All textures are loaded on start in a array called map and checks their 'loaded' bool to true. Missing ones are downloaded on start (see Textures below), without internet you get plain colors instead.
 - **Blocks** > Blocks are just numbers in WorldData, the number is the block's position in Block.All. 69 means air. To add a block add a line there (Block.cs), and its texture in Texture.cs. Blocks can have a diffrent texture on each side, be see-through, fluid, fall like sand or be 2 crossed pictures like a sapling.
+- **Mob** > The goofy Steve from the first Minecraft versions, he runs around, jumps and flails his arms. All of it is in Mob.cs, every Mob.InitMob() call adds one.
 - **Menu and info class** > Menu is activated by pressing O and allows player to change current block. It also displays info from info class such as currently used license, list of programmers, etc.
 
 That's about it for now, I want to add more textures and functions especially regarding player. I also want to add the ability to edit the game's/engine's settings with a .yaml/.toml/.json so creating games is easier + modding and user's customisation should be easier (no need to recompile). I try to make the engine as modular as possible so you can replace some files 'n' shit to kinda have modding support but I work on this in my free time so the progress goes like blood from nose lol.
@@ -59,6 +60,7 @@ On start the game looks for these files in the `txt` folder next to the executab
 - water.png, lava.png
 - bricks.png
 - snow.png (white wool, classic has no snow)
+- char.png (skin of the mob, 64x32)
 - crosshair.png
 
 Files that already exist are never overwritten, so to use your own textures just put your 16x16 images there with the same names. To get the classic ones back delete them.
