@@ -18,7 +18,7 @@ public class TitleScreen
 			Raylib.BeginDrawing();
 			Raylib.ClearBackground(Color.Gray);
 			Raylib.DrawText($"TinyCube C#,\n{Info.Version} by {Info.Devs}\n{Info.Link}", 5, 5, Helper.GetFontSize(), Color.Black);
-			status = Menu.BootMenu();
+			status = Menu.BootMenuUpdate();
 			Raylib.EndDrawing();
 
 			if (status == RUN_CALL)

@@ -44,7 +44,7 @@ public static class Settings
             fullscreen = data.Fullscreen;
             FPS = Math.Clamp(data.FPS, 1, 1024);
             fps_limit = data.FpsLimit;
-            Player.flying = data.Creative;
+            Player.gamemode = data.Creative;
             tmp_FOV = Math.Clamp(data.tmp_FOV, 1.0f, 110.0f);
             Player.FOV = tmp_FOV;
             Player.Camera.FovY = tmp_FOV;
@@ -60,7 +60,7 @@ public static class Settings
         string path = GetSettingsPath();
         try
         {
-            var data = new SettingsData(vsync, fullscreen, FPS, tmp_FOV, fps_limit, Player.flying);
+            var data = new SettingsData(vsync, fullscreen, FPS, tmp_FOV, fps_limit, Player.gamemode);
             string json = JsonSerializer.Serialize(data, JsonOptions);
             File.WriteAllText(path, json);
         }

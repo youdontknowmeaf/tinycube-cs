@@ -18,7 +18,9 @@ private static float cspeed = 2.0f; // up/down
 private static float walkspeed = 5.4f;
 private static float sensitivity = 0.17f; // degrees per pixel
 
-public static bool flying = true;
+public static bool cheats = false;
+
+public static bool gamemode = true;
 
 // How many of each block the player has, the index is the block's id: Inventory[Block.COBBLESTONE]
 public static int[] Inventory = new int[Block.All.Length];
@@ -52,7 +54,7 @@ private static float raystep = 0.2f;
 
 	// +1 when a block was broken, -1 when placed. Only survival counts and it never goes below 0
 	public static void CountBlock(int id, int change) {
-		if (!flying) Inventory[id] = Math.Max(0, Inventory[id] + change);
+		if (!gamemode) Inventory[id] = Math.Max(0, Inventory[id] + change);
 	}
 
 	private static int Cell(float f) {
@@ -94,12 +96,12 @@ private static float raystep = 0.2f;
 		if (!Collides(pos with { Z = to.Z })) pos.Z = to.Z;
 
 		bool onground = Collides(pos with { Y = pos.Y - 0.01f });
-		if (onground && Actions.scan_key_jump()) vely = jumpspeed;
+		if (onground && Actions.ScanKeyJump()) vely = jumpspeed;
 		vely = MathF.Max(vely - gravity * dt, -maxfall);
 
 		if (WorldManage.IsFluid(Cell(pos.X), Cell(pos.Y + bodymin.Y), Cell(pos.Z))) {
 			bool blocked = pos.X != to.X || pos.Z != to.Z;
-			if (!Actions.scan_key_jump()) vely = -swimspeed / 2; // sinking
+			if (!Actions.ScanKeyJump()) vely = -swimspeed / 2; // sinking
 			else vely = blocked ? jumpspeed : swimspeed; // the jump is for climbing out on the shore
 		}
 
@@ -120,15 +122,15 @@ private static float raystep = 0.2f;
 
 	public static void Update() {
 		MouseDelta = Raylib.GetMouseDelta();
-		Actions.scan_keys_block();
+		Actions.ScanKeysBlock();
 		float dt = MathF.Min(Raylib.GetFrameTime(), 0.05f);
-		Vector3 move = Actions.scan_keys_move() * new Vector3(walkspeed, walkspeed, flying ? cspeed : 0.0f) * dt;
+		Vector3 move = Actions.ScanKeysMove() * new Vector3(walkspeed, walkspeed, gamemode ? cspeed : 0.0f) * dt;
 		Vector3 look = new Vector3(MouseDelta * sensitivity, 0.0f); // Z is the tilt, always 0
-		if (flying) vely = 0.0f;
+		if (gamemode) vely = 0.0f;
 		else Unstuck();
 		Vector3 oldpos = Camera.Position;
 		Raylib.UpdateCameraPro(ref Camera, move, look, 0.0f);
-		if (!flying) Walk(oldpos, Camera.Position, dt);
+		if (!gamemode) Walk(oldpos, Camera.Position, dt);
 
 		Raylib.SetMousePosition(Raylib.GetScreenWidth()/2, Raylib.GetScreenHeight()/2);
 
@@ -166,8 +168,8 @@ private static float raystep = 0.2f;
 
 		if (hit) {
 			// Don't let the player wall himself in, y -1 is outside of the world so nothing gets placed
-			if (!flying && StandsIn(placeX, placeY, placeZ)) placeY = -1;
-			Actions.scan_actions(hitX, hitY, hitZ, placeX, placeY, placeZ);
+			if (!gamemode && StandsIn(placeX, placeY, placeZ)) placeY = -1;
+			Actions.ScanActions(hitX, hitY, hitZ, placeX, placeY, placeZ);
 		}
 
 		//Camera.Position = new Vector3(posx, posy, posz);

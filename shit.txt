@@ -3,18 +3,14 @@ Im trynna analyze the files by meself.
 So far I analyzed: Action.cs, and Texture.cs.
 
 roadmap for non vibecoded shit:
-- Android support (likely no?)
 - Mobs
-- More HUD/GUI changes
+- Survival mode
 !!! THESE ABOVE I WANNA DO MANUALLY NMAC !!!
 
 roadmap for nmac:
-- Make the titlescreen functional.
-- Add Player.Inventory[] arr which keeps track of player's inventory (cuh)
-- Make said array work like so:
-*breaks cobble* (let's say it's ID is 1)
-Player.Inventory[1] += 1;
-*places cobble*
-Player.Inventory[1] -= 1;
-Ofc only count when in survival mode (!Player.flying)
-And when the ammouunt is already 0 dont make it any smaller.
+
+Nothing for now, test the executable on random hardware tho. :-D
+
+Find a way to promote the game?
+
+Android port canceled for usptream until... Idk.

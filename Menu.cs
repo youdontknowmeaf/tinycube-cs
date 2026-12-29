@@ -65,9 +65,9 @@ public static class Menu {
 			ImGui.Text("Field of view");
 			ImGui.SliderFloat("FOV", ref tmp_fov, 1.0f, 110.0f, funfov(tmp_fov));
 			ImGui.Text("Gamemode");
-			if(ImGui.RadioButton("Creative", Player.flying)) Player.flying = true;
+			if(ImGui.RadioButton("Creative", Player.gamemode)) Player.gamemode = true;
 			ImGui.SameLine();
-			if(ImGui.RadioButton("Survival", !Player.flying)) Player.flying = false;
+			if(ImGui.RadioButton("Survival", !Player.gamemode)) Player.gamemode = false;
 			ImGui.Separator();
 			ImGui.Text("Application");
 			ImGui.Separator();
@@ -111,7 +111,7 @@ public static class Menu {
 
 	private static bool show_advanced = false;
 
-	public static int BootMenu()
+	public static int BootMenuUpdate()
 	{
 		int result = -1;
 		WorldProperties world = WorldProperties.Current;
@@ -123,9 +123,9 @@ public static class Menu {
 			ImGui.Text($"Version: {Info.Version}");
 			ImGui.Separator();
 			ImGui.Text("Game:");
-			if(ImGui.RadioButton("Creative", Player.flying)) Player.flying = true;
+			if(ImGui.RadioButton("Creative", Player.gamemode)) Player.gamemode = true;
 			ImGui.SameLine();
-			if(ImGui.RadioButton("Survival", !Player.flying)) Player.flying = false;
+			if(ImGui.RadioButton("Survival", !Player.gamemode)) Player.gamemode = false;
 			ImGui.Text("World settings:");
 			if(ImGui.RadioButton("Superflat world", world.Superflat)) world.Superflat = true;
 			if(ImGui.RadioButton("Classic world", !world.Superflat)) world.Superflat = false;
@@ -176,7 +176,7 @@ public static class Menu {
 				if (ImGui.Button("Reset"))
 				{
 					WorldProperties.Current = new WorldProperties();
-					Player.flying = true;
+					Player.gamemode = true;
 				}
 				ImGui.SameLine();
 				if (ImGui.Button("Exit"))
@@ -189,6 +189,24 @@ public static class Menu {
 		} ImGui.End();
 		rlImGui.End();
 		return result;
+	}
+
+	public static void SurvivalMenuUpdate()
+	{
+		UpdateFontScale();
+		rlImGui.Begin();
+		if (ImGui.Begin("Inventory"))
+		{
+			for (int i = Player.Inventory.Length - 1; i >= 0; i--)
+			{
+				if (Player.Inventory[i] > 0)
+				{
+					ImGui.RadioButton($"{Texture.atlas[i]}: {Player.Inventory[i]}", ref Texture.CurrentBlock, i);
+				}
+			}
+		}
+		ImGui.End();
+		rlImGui.End();
 	}
 
 	private static void UpdateFontScale() {

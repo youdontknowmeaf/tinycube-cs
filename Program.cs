@@ -21,7 +21,6 @@ namespace tinycube;
 public static class Program {
 	public static void Main()
 	{
-
 		Settings.Init();
 		Raylib.InitWindow(1280, 720, "TinyCube");
 		// default cuz alot of people still use >1920x1080 displays
@@ -45,8 +44,9 @@ public static class Program {
 			Raylib.BeginDrawing();
 			Raylib.ClearBackground(Color.RayWhite);
 			if (!Menu.generalmenu && !Menu.settingsmenu) Player.Update();
-			Menu.generalmenu = Actions.scan_key_menu();
-			Menu.settingsmenu = Actions.scan_key_settings();
+			Actions.ScanKeyQOL();
+			Menu.generalmenu = Actions.ScanKeyMenu();
+			Menu.settingsmenu = Actions.ScanKeySettings();
 			Raylib.BeginMode3D(Player.Camera);
 				WorldManage.DrawWorld();
 			Raylib.EndMode3D();
@@ -56,11 +56,19 @@ public static class Program {
 			(int)huj.X - Texture.crosshair.Width/2,
 			(int)huj.Y - Texture.crosshair.Height/2,
 			Color.White);
-						
-			if (Menu.generalmenu) Menu.GeneralMenuUpdate();
-			else if (Menu.settingsmenu) Menu.SettingsMenuUpdate();
 
-			Raylib.DrawText($"Current block: {Texture.atlas[Texture.CurrentBlock]}\nFPS: {Raylib.GetFPS()}\nMenus: 'O' - blocks select, 'P' - Settings\nGamemode: {(Player.flying ? "Creative" : "Survival")}",
+			if (Menu.generalmenu)
+			{
+				if (Player.gamemode || Player.cheats) Menu.GeneralMenuUpdate();
+				else Menu.SurvivalMenuUpdate();
+			}
+
+			if (Menu.settingsmenu) Menu.SettingsMenuUpdate();
+
+			Raylib.DrawText($"Current block: {Texture.atlas[Texture.CurrentBlock]}\nFPS: {Raylib.GetFPS()}\n" +
+			                $"Menus: 'O' - blocks select, 'P' - Settings\n" +
+			                $"Gamemode: {(Player.gamemode ? "Creative" : "Survival")}\n" +
+			                $"{(Player.cheats ? "Cheats activated\n" : "")}",
 				10, 10, 
 				(int)(Math.Min(Raylib.GetScreenWidth(), Raylib.GetScreenHeight()) * 0.03f),
 				Color.Black);
