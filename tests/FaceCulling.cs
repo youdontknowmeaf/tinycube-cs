@@ -99,10 +99,10 @@ for(int z = 0; z < WorldManage.SIZE; z++) {
 Console.WriteLine("OK world gen");
 
 // Inventory: counts only in survival, never below 0
-Player.flying = true;
+Player.gamemode = true;
 Player.CountBlock(Block.COBBLESTONE, 1);
 if (Player.Inventory[Block.COBBLESTONE] != 0) throw new Exception("creative should not count blocks");
-Player.flying = false;
+Player.gamemode = false;
 Player.CountBlock(Block.COBBLESTONE, 1);
 if (Player.Inventory[Block.COBBLESTONE] != 1) throw new Exception("broken block was not counted");
 Player.CountBlock(Block.COBBLESTONE, -1);
