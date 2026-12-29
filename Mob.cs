@@ -40,7 +40,7 @@ public class Mob {
 	public static void InitMob() {
 		var mob = new Mob();
 		all.Add(mob);
-		Console.WriteLine($"Initialised retarded steve @ {mob.Pos.X:0}, {mob.Pos.Y:0}, {mob.Pos.Z:0}");
+		Console.WriteLine($"Initialised {(Lolcat.GHikwh782hh ? "retarded Steve" : "mob object")} at {mob.Pos.X:0}, {mob.Pos.Y:0}, {mob.Pos.Z:0}");
 	}
 
 	// Near the middle of the world, that's where the player starts
