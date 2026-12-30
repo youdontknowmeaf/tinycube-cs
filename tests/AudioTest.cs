@@ -1,11 +1,11 @@
 using tinycube;
 
-// Audio: sounds that are already in snd are never overwritten (nothing is missing, so no internet needed)
+// Audio: sounds that are already in sfx are never overwritten (nothing is missing, so no internet needed)
 public static class AudioTest {
 	public static void Run() {
-		string snd = Path.Combine(AppContext.BaseDirectory, "snd");
-		string[] files = { Path.Combine(snd, "block_break.ogg"), Path.Combine(snd, "block_place.ogg") };
-		Directory.CreateDirectory(snd);
+		string sfx = Path.Combine(AppContext.BaseDirectory, "sfx");
+		string[] files = { Path.Combine(sfx, "block_break.ogg"), Path.Combine(sfx, "block_place.ogg") };
+		Directory.CreateDirectory(sfx);
 		foreach (string file in files) File.WriteAllText(file, "my own sound");
 		Audio.DownloadMissing();
 		foreach (string file in files) {
