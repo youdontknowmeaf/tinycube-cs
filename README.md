@@ -65,10 +65,10 @@ On start the game looks for these files in the `txt` folder next to the executab
 
 Files that already exist are never overwritten, so to use your own textures just put your 16x16 images there with the same names. To get the classic ones back delete them.
 
-Sounds work the same way, they are in the `snd` folder:
+Sounds work the same way, they are in the `sfx` folder:
 - block_break.ogg, block_place.ogg
 
-The downloaded textures and sounds are intellectual property of Mojang/Microsoft and distribution of them is illegal, so do NOT share the `txt` and `snd` folders (or a build with them inside) after they were downloaded.
+The downloaded textures and sounds are intellectual property of Mojang/Microsoft and distribution of them is illegal, so do NOT share the `txt` and `sfx` folders (or a build with them inside) after they were downloaded.
 
 To avoid copyright strikes from daddy MS the game automaticly pulls the official .jar for the textures on runtime so I dont package anything. [Here](https://minecraft.fandom.com/wiki/Terrain.png) is a inspiration you can use for your own texture packs. Put them in txt/!
 
