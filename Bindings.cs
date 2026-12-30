@@ -1,3 +1,10 @@
+/*
+Owner: Hekate_
+Written by: Hekate_
+Desc:
+Change bindings easily
+ */
+
 using Raylib_cs;
 
 namespace tinycube;
