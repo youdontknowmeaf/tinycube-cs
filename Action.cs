@@ -1,3 +1,9 @@
+/*
+Owner: Hekate_
+Written by: Hekate_ (Primarily)
+Desc:
+Collection of actions related to scanning button presses, etc.
+*/
 using Raylib_cs;
 using System.Numerics;
 
