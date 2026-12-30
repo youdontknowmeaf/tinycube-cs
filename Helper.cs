@@ -1,3 +1,10 @@
+/*
+Owner: Hekate_
+Written by: Hekate_ (100%)
+Desc:
+Helpers/Wrappers, various
+*/
+
 using Raylib_cs;
 using System.Numerics;
 
