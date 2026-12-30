@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Raylib_cs;
 
 namespace tinycube;
@@ -7,7 +8,7 @@ public static class Settings
 {
     public static bool Vsync { get; set; } = false;
     public static bool Fullscreen { get; set; } = false;
-    public static int FPS { get; set; } = Info.max_fps;
+    public static int Fps { get; set; } = Info.max_fps;
     public static bool fps_limit { get; set; } = true;
     public static bool Gamemode { get; set; } = true; // true = creative, false = survival
     public static bool Cheats { get; set; } = false; // not saved
@@ -44,11 +45,11 @@ public static class Settings
 
             Vsync = data.VSync;
             Fullscreen = data.Fullscreen;
-            FPS = Math.Clamp(data.FPS, 1, Info.max_fps);
+            Fps = Math.Clamp(data.Fps, 1, Info.max_fps);
             fps_limit = data.FpsLimit;
             Gamemode = data.Creative;
-            tmp_fov = Math.Clamp(data.tmp_FOV, Info.min_fov, Info.max_fov);
-            Player.FOV = tmp_fov;
+            tmp_fov = Math.Clamp(data.tmp_fov, Info.min_fov, Info.max_fov);
+            Player.Fov = tmp_fov;
             Player.Camera.FovY = tmp_fov;
         }
         catch (Exception ex)
@@ -62,7 +63,7 @@ public static class Settings
         string path = GetSettingsPath();
         try
         {
-            var data = new SettingsData(Vsync, Fullscreen, FPS, tmp_fov, fps_limit, Gamemode);
+            var data = new SettingsData(Vsync, Fullscreen, Fps, tmp_fov, fps_limit, Gamemode);
             string json = JsonSerializer.Serialize(data, json_options);
             File.WriteAllText(path, json);
         }
@@ -76,8 +77,8 @@ public static class Settings
     {
         ToggleFullscreen();
         ToggleVSync();
-        Raylib.SetTargetFPS(fps_limit ? FPS : 0); // 0 = no limit
-        Player.FOV = tmp_fov;
+        Raylib.SetTargetFPS(fps_limit ? Fps : 0); // 0 = no limit
+        Player.Fov = tmp_fov;
         Player.Camera.FovY = tmp_fov;
     }
     
@@ -110,5 +111,5 @@ public static class Settings
         Load();
     }
     
-    private record SettingsData(bool VSync = false, bool Fullscreen = false, int FPS = Info.max_fps, float tmp_FOV = 45.0f, bool FpsLimit = true, bool Creative = true);
+    private record SettingsData(bool VSync = false, bool Fullscreen = false, [property: JsonPropertyName("FPS")] int Fps = Info.max_fps, [property: JsonPropertyName("tmp_FOV")] float tmp_fov = 45.0f, bool FpsLimit = true, bool Creative = true);
 }

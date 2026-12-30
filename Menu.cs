@@ -8,13 +8,13 @@ public static class Menu {
 	public static bool general_menu = false;
 	public static bool settings_menu = false;
 
-	private static int tmp_fps = Settings.FPS;
+	private static int tmp_fps = Settings.Fps;
 	private static bool tmp_vsync = Settings.Vsync;
 	private static bool tmp_fullscreen = Settings.Fullscreen;
 
 	private static bool fps_limit = Settings.fps_limit;
 
-	private static float tmp_fov = Player.FOV;
+	private static float tmp_fov = Player.Fov;
 		
 	private static int last_w, last_h;
 
@@ -91,7 +91,7 @@ public static class Menu {
 			{
 				Settings.Vsync = tmp_vsync;
 				Settings.Fullscreen = tmp_fullscreen;
-				Settings.FPS = tmp_fps;
+				Settings.Fps = tmp_fps;
 				Settings.fps_limit = fps_limit;
 				Settings.tmp_fov = tmp_fov;
 				Settings.Save();
@@ -101,7 +101,7 @@ public static class Menu {
 			{
 				Settings.Vsync = tmp_vsync;
 				Settings.Fullscreen = tmp_fullscreen;
-				Settings.FPS = tmp_fps;
+				Settings.Fps = tmp_fps;
 				Settings.fps_limit = fps_limit;
 				Settings.tmp_fov = tmp_fov;
 				Settings.Apply();

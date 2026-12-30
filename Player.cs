@@ -8,7 +8,7 @@ public static class Player {
 public static float pos_x = 0.0f;
 public static float pos_y = 10.0f;
 public static float pos_z = 10.0f;
-public static float FOV = 45.0f;
+public static float Fov = 45.0f;
 private static float target_x = 0;
 private static float target_y = 0;
 private static float target_z = 0;
@@ -44,7 +44,7 @@ private static float ray_step = 0.2f;
                         Position = new Vector3(pos_x, pos_y, pos_z), // pos
                         Target = new Vector3(target_x, target_y, target_z), // look @
                         Up = new Vector3(0.0f, 1.0f, 0.0f),
-                        FovY = FOV,
+                        FovY = Fov,
                         Projection = CameraProjection.Perspective
                 };
 	}
