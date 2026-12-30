@@ -1,3 +1,10 @@
+/*
+Owner: Hekate_
+Written by: Hekate_ (I know nmac touched this file...)
+Desc:
+Boot/Title screen with initial world settings.
+*/
+
 using System.Reflection.Metadata.Ecma335;
 using Raylib_cs;
 
@@ -33,7 +40,7 @@ public class TitleScreen
 				return;
 			}
 		}
-		Helper.should_quit = true; // window closed
+		Helper.should_quit = true; // fallback incase something goes to shit
 	}
 
 }
