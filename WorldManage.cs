@@ -14,6 +14,7 @@ public static class WorldManage {
 	public static void InitWorld() {
 		WorldGen.Generate();
 		Chunk.Init();
+		Audio.Init();
 		for(int x = 0; x < Chunks; x++)
 		for(int z = 0; z < Chunks; z++) {
 			chunks[x, z] = new Chunk(x * Chunk.Size, z * Chunk.Size);
@@ -33,6 +34,7 @@ public static class WorldManage {
 	public static void Unload() {
 		foreach (Chunk chunk in chunks)
 			chunk?.Unload(); // null when you exit from the title screen
+		Audio.Uninit();
 	}
 
 	public static bool InWorld(int x, int y, int z) {
@@ -81,6 +83,7 @@ public static class WorldManage {
 	public static void SetBlock(int x, int y, int z, int id) {
 		if (!InWorld(x, y, z)) return;
 		WorldData[x, y, z] = (byte)id;
+		if (id == Air) Audio.PlayBreak(); else Audio.PlayPlace();
 		Fall(x, y, z);
 		int cx = x / Chunk.Size, cz = z / Chunk.Size;
 		chunks[cx, cz].Rebuild();
