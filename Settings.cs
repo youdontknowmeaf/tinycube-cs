@@ -7,7 +7,7 @@ public static class Settings
 {
     public static bool vsync { get; set; } = false;
     public static bool fullscreen { get; set; } = false;
-    public static int FPS { get; set; } = 1024;
+    public static int FPS { get; set; } = Info.MAX_FPS;
     public static bool fps_limit { get; set; } = true;
     public static bool Gamemode { get; set; } = true; // true = creative, false = survival
     public static bool Cheats { get; set; } = false; // not saved
@@ -44,10 +44,10 @@ public static class Settings
 
             vsync = data.VSync;
             fullscreen = data.Fullscreen;
-            FPS = Math.Clamp(data.FPS, 1, 1024);
+            FPS = Math.Clamp(data.FPS, 1, Info.MAX_FPS);
             fps_limit = data.FpsLimit;
             Gamemode = data.Creative;
-            tmp_FOV = Math.Clamp(data.tmp_FOV, 1.0f, 110.0f);
+            tmp_FOV = Math.Clamp(data.tmp_FOV, Info.MIN_FOV, Info.MAX_FOV);
             Player.FOV = tmp_FOV;
             Player.Camera.FovY = tmp_FOV;
         }
@@ -110,5 +110,5 @@ public static class Settings
         Load();
     }
     
-    private record SettingsData(bool VSync = false, bool Fullscreen = false, int FPS = 1024, float tmp_FOV = 45.0f, bool FpsLimit = true, bool Creative = true);
+    private record SettingsData(bool VSync = false, bool Fullscreen = false, int FPS = Info.MAX_FPS, float tmp_FOV = 45.0f, bool FpsLimit = true, bool Creative = true);
 }

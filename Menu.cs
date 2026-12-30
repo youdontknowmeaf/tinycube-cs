@@ -27,7 +27,7 @@ public static class Menu {
 	public static void GeneralMenuUpdate() {
 		UpdateFontScale();
 		rlImGui.Begin();
-		if (ImGui.Begin("TinyCube Menu")) {
+		if (ImGui.Begin($"{Info.NAME} Menu")) {
 			ImGui.Text("Menu:");
 			ImGui.Separator();
 			for(int id = 0; id < Block.All.Length; id++)
@@ -63,7 +63,7 @@ public static class Menu {
 			ImGui.Text("Game");
 			ImGui.Separator();
 			ImGui.Text("Field of view");
-			ImGui.SliderFloat("FOV", ref tmp_fov, 1.0f, 110.0f, funfov(tmp_fov));
+			ImGui.SliderFloat("FOV", ref tmp_fov, Info.MIN_FOV, Info.MAX_FOV, funfov(tmp_fov));
 			ImGui.Text("Gamemode");
 			if(ImGui.RadioButton("Creative", Settings.Gamemode)) Settings.Gamemode = true;
 			ImGui.SameLine();
@@ -85,7 +85,7 @@ public static class Menu {
 			if(ImGui.RadioButton("Unlimitted", !fps_limit)) fps_limit = false;
 			ImGui.SameLine();
 			if(ImGui.RadioButton("Capped", fps_limit)) fps_limit = true;
-			if(fps_limit) ImGui.DragInt("FPS", ref tmp_fps, 1f, 1, 1024);
+			if(fps_limit) ImGui.DragInt("FPS", ref tmp_fps, 1f, 1, Info.MAX_FPS);
 			ImGui.Separator();
 			if (ImGui.Button("Save"))
 			{
@@ -117,9 +117,9 @@ public static class Menu {
 		WorldProperties world = WorldProperties.Current;
 		UpdateFontScale();
 		rlImGui.Begin();
-		if (ImGui.Begin($"TinyCube {Info.Version}"))
+		if (ImGui.Begin($"{Info.NAME} {Info.Version}"))
 		{
-			ImGui.Text("Welcome to TinyCube (C#)");
+			ImGui.Text($"Welcome to {Info.NAME} (C#)");
 			ImGui.Text($"Version: {Info.Version}");
 			ImGui.Separator();
 			ImGui.Text("Game:");

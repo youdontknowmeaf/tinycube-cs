@@ -52,7 +52,7 @@ public class Mob {
 
 	// He is as big as the player, but Player.Collides wants the eyes and not the feet
 	private static bool Collides(Vector3 feet) {
-		return Player.Collides(feet + new Vector3(0, 1.6f, 0));
+		return Player.Collides(feet + new Vector3(0, Info.EYE_HEIGHT, 0));
 	}
 
 	public static void Update() {

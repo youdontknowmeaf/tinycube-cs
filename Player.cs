@@ -28,7 +28,7 @@ private static float swimspeed = 3.0f;
 private static float maxfall = 18.0f; // at the max frame time that is under 1 block, so no falling through the floor
 
 // Player's body around the camera
-private static Vector3 bodymin = new Vector3(-0.3f, -1.6f, -0.3f);
+private static Vector3 bodymin = new Vector3(-0.3f, -Info.EYE_HEIGHT, -0.3f);
 private static Vector3 bodymax = new Vector3(0.3f, 0.2f, 0.3f);
 
 private static float reach = 10.0f; // self explanatory tbh
