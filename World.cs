@@ -8,7 +8,7 @@ namespace tinycube;
 // A piece of the world turned into meshes (one mesh per texture).
 // Only faces that touch air (or something see-through) end up in a mesh, that's the whole face culling.
 public class Chunk {
-	public const int SIZE = 16; // X and Z, chunks are as tall as the world
+	public const int Size = 16; // X and Z, chunks are as tall as the world
 
 	private readonly int startx, startz;
 	private readonly Dictionary<int, Mesh> meshes = new();
@@ -56,7 +56,7 @@ void main() {
 
 	static Chunk() {
 		foreach (var textures in new[] { top, side, bottom })
-			Array.Fill(textures, WorldManage.AIR); // AIR = no face
+			Array.Fill(textures, WorldManage.Air); // Air = no face
 		for(int id = 0; id < Block.All.Length; id++) {
 			Block.Kind kind = Block.All[id];
 			opaque[id] = kind.Opaque;
@@ -68,9 +68,9 @@ void main() {
 	}
 
 	// Indexed by axis: 0 - X, 1 - Y, 2 - Z
-	private static readonly int[] Size = { SIZE, WorldManage.HEIGHT, SIZE };
-	private static readonly int[] Stride = { WorldManage.HEIGHT * WorldManage.SIZE, WorldManage.SIZE, 1 }; // distance between neighbours in WorldData
-	private static readonly byte[] layer = new byte[SIZE * WorldManage.HEIGHT]; // reused by every rebuild
+	private static readonly int[] axis_size = { Size, WorldManage.Height, Size };
+	private static readonly int[] Stride = { WorldManage.Height * WorldManage.Size, WorldManage.Size, 1 }; // distance between neighbours in WorldData
+	private static readonly byte[] layer = new byte[Size * WorldManage.Height]; // reused by every rebuild
 
 	private static int Axis(Vector3 v) {
 		return v.X != 0 ? 0 : v.Y != 0 ? 1 : 2;
@@ -84,19 +84,19 @@ void main() {
 		var start = new Vector3(startx, 0, startz);
 		foreach (var (direction, corners) in Faces) {
 			int depth = Axis(direction), right = Axis(corners[1] - corners[0]), up = Axis(corners[3] - corners[0]);
-			int width = Size[right], height = Size[up];
-			for(int d = 0; d < Size[depth]; d++) {
+			int width = axis_size[right], height = axis_size[up];
+			for(int d = 0; d < axis_size[depth]; d++) {
 				if (!FindFaces(start, direction, depth, right, up, d)) continue;
 
 				for(int y = 0; y < height; y++)
 				for(int x = 0; x < width; x++) {
 					byte id = layer[y * width + x];
-					if (id == WorldManage.AIR) continue;
+					if (id == WorldManage.Air) continue;
 					int w = 1, h = 1;
 					while (x + w < width && layer[y * width + x + w] == id) w++;
 					while (y + h < height && layer.AsSpan((y + h) * width + x, w).IndexOfAnyExcept(id) < 0) h++;
 					for(int i = 0; i < h; i++) // already used, don't add them again
-						layer.AsSpan((y + i) * width + x, w).Fill(WorldManage.AIR);
+						layer.AsSpan((y + i) * width + x, w).Fill(WorldManage.Air);
 
 					Vector3 pos = start, scale = Vector3.One;
 					pos[depth] += d; pos[right] += x; pos[up] += y;
@@ -113,9 +113,9 @@ void main() {
 
 	// Saplings and such: 2 crossed pictures, each one twice so it is visible from both sides
 	private void AddCrosses(Dictionary<int, List<(Vector3 pos, Vector2 uv)>> result) {
-		for(int x = startx; x < startx + SIZE; x++)
-		for(int y = 0; y < WorldManage.HEIGHT; y++)
-		for(int z = startz; z < startz + SIZE; z++) {
+		for(int x = startx; x < startx + Size; x++)
+		for(int y = 0; y < WorldManage.Height; y++)
+		for(int z = startz; z < startz + Size; z++) {
 			int block = WorldManage.WorldData[x, y, z];
 			if (block >= Block.All.Length || !Block.All[block].Cross) continue;
 			int id = Texture.Find(Block.All[block].Top);
@@ -128,7 +128,7 @@ void main() {
 		}
 	}
 
-	// Fills layer with textures of faces visible from the given direction, AIR where there is nothing to see
+	// Fills layer with textures of faces visible from the given direction, Air where there is nothing to see
 	// AggressiveOptimization: .NET would start with a slow version of it, right when the whole world is being built
 	[MethodImpl(MethodImplOptions.AggressiveOptimization)]
 	private static bool FindFaces(Vector3 start, Vector3 direction, int depth, int right, int up, int d) {
@@ -139,7 +139,7 @@ void main() {
 		Vector3 next = first + direction;
 		bool worldedge = !WorldManage.InWorld((int)next.X, (int)next.Y, (int)next.Z);
 		int neighbour = (int)direction[depth] * Stride[depth];
-		int width = Size[right], height = Size[up], stride = Stride[right];
+		int width = axis_size[right], height = axis_size[up], stride = Stride[right];
 		byte[] textures = direction.Y > 0 ? top : direction.Y < 0 ? bottom : side;
 		bool found = false;
 		int i = 0;
@@ -147,11 +147,11 @@ void main() {
 			int block = origin + y * Stride[up];
 			for(int x = 0; x < width; x++, block += stride) {
 				byte id = world[block];
-				if (id != WorldManage.AIR) {
-					byte next_id = worldedge ? WorldManage.AIR : world[block + neighbour];
+				if (id != WorldManage.Air) {
+					byte next_id = worldedge ? WorldManage.Air : world[block + neighbour];
 					// Same blocks hide each other too, so you don't see walls inside of water
-					id = opaque[next_id] || next_id == id ? WorldManage.AIR : textures[id];
-					found |= id != WorldManage.AIR;
+					id = opaque[next_id] || next_id == id ? WorldManage.Air : textures[id];
+					found |= id != WorldManage.Air;
 				}
 				layer[i++] = id;
 			}
@@ -185,9 +185,9 @@ void main() {
 
 	// Checks only the corner that is the furthest inside
 	private bool Inside(Vector4 plane) {
-		return plane.X * (plane.X > 0 ? startx + SIZE : startx)
-			+ plane.Y * (plane.Y > 0 ? WorldManage.HEIGHT : 0)
-			+ plane.Z * (plane.Z > 0 ? startz + SIZE : startz)
+		return plane.X * (plane.X > 0 ? startx + Size : startx)
+			+ plane.Y * (plane.Y > 0 ? WorldManage.Height : 0)
+			+ plane.Z * (plane.Z > 0 ? startz + Size : startz)
 			+ plane.W >= 0;
 	}
 

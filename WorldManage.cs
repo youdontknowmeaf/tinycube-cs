@@ -3,20 +3,20 @@ using System.Numerics;
 
 namespace tinycube;
 public static class WorldManage { 
-	public static readonly int CHUNKS = WorldProperties.Current.Chunks; // per side
-	public static readonly int SIZE = CHUNKS * Chunk.SIZE; // X and Z
-	public static readonly int HEIGHT = WorldProperties.Current.Height;
-	public const byte AIR = 69;
+	public static readonly int Chunks = WorldProperties.Current.Chunks; // per side
+	public static readonly int Size = Chunks * Chunk.Size; // X and Z
+	public static readonly int Height = WorldProperties.Current.Height;
+	public const byte Air = 69;
 
-	public static byte[,,] WorldData = new byte[SIZE, HEIGHT, SIZE];
-	private static Chunk[,] chunks = new Chunk[CHUNKS, CHUNKS];
+	public static byte[,,] WorldData = new byte[Size, Height, Size];
+	private static Chunk[,] chunks = new Chunk[Chunks, Chunks];
 
 	public static void InitWorld() {
 		WorldGen.Generate();
 		Chunk.Init();
-		for(int x = 0; x < CHUNKS; x++)
-		for(int z = 0; z < CHUNKS; z++) {
-			chunks[x, z] = new Chunk(x * Chunk.SIZE, z * Chunk.SIZE);
+		for(int x = 0; x < Chunks; x++)
+		for(int z = 0; z < Chunks; z++) {
+			chunks[x, z] = new Chunk(x * Chunk.Size, z * Chunk.Size);
 			chunks[x, z].Rebuild();
 		}
 	}
@@ -36,7 +36,7 @@ public static class WorldManage {
 	}
 
 	public static bool InWorld(int x, int y, int z) {
-		return x >= 0 && x < SIZE && y >= 0 && y < HEIGHT && z >= 0 && z < SIZE;
+		return x >= 0 && x < Size && y >= 0 && y < Height && z >= 0 && z < Size;
 	}
 
 	// What is there? null = air, everything outside of the world counts as air
@@ -58,14 +58,14 @@ public static class WorldManage {
 
 	// Y of the first free spot above all blocks
 	public static int GroundHeight(int x, int z) {
-		int y = HEIGHT;
-		while (y > 0 && WorldData[x, y - 1, z] == AIR) y--;
+		int y = Height;
+		while (y > 0 && WorldData[x, y - 1, z] == Air) y--;
 		return y;
 	}
 
 	// Drops sand and gravel at y and right above it, straight to the bottom like in 0.0.14a
 	public static void Fall(int x, int y, int z) {
-		for(int from = y; from < HEIGHT; from++) {
+		for(int from = y; from < Height; from++) {
 			if (GetBlock(x, from, z) is not { Falls: true }) {
 				if (from == y) continue; // could be a hole that was just dug
 				return;
@@ -74,7 +74,7 @@ public static class WorldManage {
 			while (to > 0 && !IsSolid(x, to - 1, z)) to--;
 			if (to == from) continue;
 			WorldData[x, to, z] = WorldData[x, from, z];
-			WorldData[x, from, z] = AIR;
+			WorldData[x, from, z] = Air;
 		}
 	}
 
@@ -82,13 +82,13 @@ public static class WorldManage {
 		if (!InWorld(x, y, z)) return;
 		WorldData[x, y, z] = (byte)id;
 		Fall(x, y, z);
-		int cx = x / Chunk.SIZE, cz = z / Chunk.SIZE;
+		int cx = x / Chunk.Size, cz = z / Chunk.Size;
 		chunks[cx, cz].Rebuild();
 		// A block on the chunk's edge also changes faces of the chunk next to it
-		int inx = x % Chunk.SIZE, inz = z % Chunk.SIZE;
+		int inx = x % Chunk.Size, inz = z % Chunk.Size;
 		if (inx == 0 && cx > 0) chunks[cx - 1, cz].Rebuild();
-		if (inx == Chunk.SIZE - 1 && cx < CHUNKS - 1) chunks[cx + 1, cz].Rebuild();
+		if (inx == Chunk.Size - 1 && cx < Chunks - 1) chunks[cx + 1, cz].Rebuild();
 		if (inz == 0 && cz > 0) chunks[cx, cz - 1].Rebuild();
-		if (inz == Chunk.SIZE - 1 && cz < CHUNKS - 1) chunks[cx, cz + 1].Rebuild();
+		if (inz == Chunk.Size - 1 && cz < Chunks - 1) chunks[cx, cz + 1].Rebuild();
 	}
 }

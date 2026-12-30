@@ -45,7 +45,7 @@ public class Mob {
 
 	// Near the middle of the world, that's where the player starts
 	private void Spawn() {
-		int x = WorldManage.SIZE / 2 + Random.Next(-5, 6), z = WorldManage.SIZE / 2 + Random.Next(-5, 6);
+		int x = WorldManage.Size / 2 + Random.Next(-5, 6), z = WorldManage.Size / 2 + Random.Next(-5, 6);
 		Pos = old_pos = new Vector3(x + 0.5f, WorldManage.GroundHeight(x, z) + 0.001f, z + 0.5f);
 		Speed = Vector3.Zero;
 	}

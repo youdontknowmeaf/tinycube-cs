@@ -37,8 +37,8 @@ private static float ray_step = 0.2f;
 	public static void Init() {
 		Raylib.DisableCursor();
 		// Middle of the world, a bit above the ground
-		pos_x = pos_z = WorldManage.SIZE / 2 + 0.5f;
-		pos_y = WorldManage.GroundHeight(WorldManage.SIZE / 2, WorldManage.SIZE / 2) + 3;
+		pos_x = pos_z = WorldManage.Size / 2 + 0.5f;
+		pos_y = WorldManage.GroundHeight(WorldManage.Size / 2, WorldManage.Size / 2) + 3;
 		target_y = pos_y;
 		Camera = new Camera3D {
                         Position = new Vector3(pos_x, pos_y, pos_z), // pos

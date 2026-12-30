@@ -7,8 +7,8 @@ using tinycube;
 (int area, int rects) Faces() {
 	float area = 0;
 	int rects = 0;
-	for(int x = 0; x < WorldManage.SIZE; x += Chunk.SIZE)
-	for(int z = 0; z < WorldManage.SIZE; z += Chunk.SIZE)
+	for(int x = 0; x < WorldManage.Size; x += Chunk.Size)
+	for(int z = 0; z < WorldManage.Size; z += Chunk.Size)
 	foreach (var v in new Chunk(x, z).VisibleFaces().Values)
 	for(int i = 0; i < v.Count; i += 6, rects++)
 		area += Vector3.Distance(v[i].pos, v[i + 1].pos) * Vector3.Distance(v[i + 1].pos, v[i + 2].pos);
@@ -31,22 +31,22 @@ void Fill(int min_x, int max_x, byte id) {
 Clear();
 Check("empty world", 0, 0);
 
-WorldManage.WorldData[Chunk.SIZE - 1, 5, 5] = 1;
+WorldManage.WorldData[Chunk.Size - 1, 5, 5] = 1;
 Check("single block", 6, 6);
-WorldManage.WorldData[Chunk.SIZE, 5, 5] = 0;
+WorldManage.WorldData[Chunk.Size, 5, 5] = 0;
 Check("2 blocks touching across chunks", 10, 10);
-WorldManage.WorldData[Chunk.SIZE - 1, 5, 5] = WorldManage.WorldData[Chunk.SIZE, 5, 5] = WorldManage.AIR;
+WorldManage.WorldData[Chunk.Size - 1, 5, 5] = WorldManage.WorldData[Chunk.Size, 5, 5] = WorldManage.Air;
 
 Fill(0, 2, 1);
 Check("3x3x3 cube at the world's edge", 54, 6);
-WorldManage.WorldData[1, 1, 1] = WorldManage.AIR;
+WorldManage.WorldData[1, 1, 1] = WorldManage.Air;
 Check("3x3x3 cube with a hole inside", 60, 12);
 
 void Clear() {
-	for(int x = 0; x < WorldManage.SIZE; x++)
-	for(int y = 0; y < WorldManage.HEIGHT; y++)
-	for(int z = 0; z < WorldManage.SIZE; z++)
-		WorldManage.WorldData[x, y, z] = WorldManage.AIR;
+	for(int x = 0; x < WorldManage.Size; x++)
+	for(int y = 0; y < WorldManage.Height; y++)
+	for(int z = 0; z < WorldManage.Size; z++)
+		WorldManage.WorldData[x, y, z] = WorldManage.Air;
 }
 
 // See-through blocks: leaves don't hide stone, stone hides leaves, 2 waters hide each other
@@ -67,20 +67,20 @@ WorldManage.WorldData[5, 9, 5] = Block.Gravel;
 WorldManage.WorldData[5, 10, 5] = Block.Stone;
 WorldManage.Fall(5, 7, 5); // like after digging a hole under them
 if (WorldManage.WorldData[5, 1, 5] != Block.Sand || WorldManage.WorldData[5, 2, 5] != Block.Gravel
-	|| WorldManage.WorldData[5, 8, 5] != WorldManage.AIR || WorldManage.WorldData[5, 9, 5] != WorldManage.AIR
+	|| WorldManage.WorldData[5, 8, 5] != WorldManage.Air || WorldManage.WorldData[5, 9, 5] != WorldManage.Air
 	|| WorldManage.WorldData[5, 10, 5] != Block.Stone) throw new Exception("falling is broken");
 Console.WriteLine("OK falling");
 
 // Random mess, compared with counting faces one by one
 var random = new Random(1);
-for(int x = 0; x < WorldManage.SIZE; x++)
-for(int y = 0; y < WorldManage.HEIGHT; y++)
-for(int z = 0; z < WorldManage.SIZE; z++)
-	WorldManage.WorldData[x, y, z] = (byte)(random.Next(2) == 0 ? WorldManage.AIR : random.Next(2));
+for(int x = 0; x < WorldManage.Size; x++)
+for(int y = 0; y < WorldManage.Height; y++)
+for(int z = 0; z < WorldManage.Size; z++)
+	WorldManage.WorldData[x, y, z] = (byte)(random.Next(2) == 0 ? WorldManage.Air : random.Next(2));
 int expected = 0;
-for(int x = 0; x < WorldManage.SIZE; x++)
-for(int y = 0; y < WorldManage.HEIGHT; y++)
-for(int z = 0; z < WorldManage.SIZE; z++)
+for(int x = 0; x < WorldManage.Size; x++)
+for(int y = 0; y < WorldManage.Height; y++)
+for(int z = 0; z < WorldManage.Size; z++)
 	if (WorldManage.IsSolid(x, y, z))
 		foreach (var (dx, dy, dz) in new[] { (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1) })
 			if (!WorldManage.IsSolid(x + dx, y + dy, z + dz)) expected++;
@@ -89,11 +89,11 @@ Console.WriteLine("OK random world");
 
 // World gen: solid bottom, no unknown blocks
 WorldGen.Generate();
-for(int x = 0; x < WorldManage.SIZE; x++)
-for(int z = 0; z < WorldManage.SIZE; z++) {
+for(int x = 0; x < WorldManage.Size; x++)
+for(int z = 0; z < WorldManage.Size; z++) {
 	if (WorldManage.WorldData[x, 0, z] != Block.Bedrock) throw new Exception($"no bedrock at {x}, {z}");
-	for(int y = 0; y < WorldManage.HEIGHT; y++)
-		if (WorldManage.WorldData[x, y, z] != WorldManage.AIR && WorldManage.GetBlock(x, y, z) == null)
+	for(int y = 0; y < WorldManage.Height; y++)
+		if (WorldManage.WorldData[x, y, z] != WorldManage.Air && WorldManage.GetBlock(x, y, z) == null)
 			throw new Exception($"unknown block at {x}, {y}, {z}");
 }
 Console.WriteLine("OK world gen");

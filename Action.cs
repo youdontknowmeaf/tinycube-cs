@@ -15,7 +15,7 @@ public static class Action {
 public static void ScanActions(int hit_x, int hit_y, int hit_z, int place_x, int place_y, int place_z) {
 	if (Raylib.IsMouseButtonPressed(MouseButton.Left) && WorldManage.WorldData[hit_x, hit_y, hit_z] != Block.Bedrock) {
 		Player.CountBlock(WorldManage.WorldData[hit_x, hit_y, hit_z], 1);
-		WorldManage.SetBlock(hit_x, hit_y, hit_z, WorldManage.AIR);
+		WorldManage.SetBlock(hit_x, hit_y, hit_z, WorldManage.Air);
 	}
 	if (Raylib.IsMouseButtonPressed(MouseButton.Right) && WorldManage.InWorld(place_x, place_y, place_z) && EligibleForPlaceBlock()) {
 		Player.CountBlock(Texture.current_block, -1);
