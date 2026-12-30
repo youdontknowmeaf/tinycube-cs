@@ -1,3 +1,10 @@
+/*
+Owner: Hekate_
+Written by: Claude (nmac) (Primarily), Hekate_ (base)
+Desc:
+Textures initialisation and atlas
+*/
+
 using Raylib_cs;
 using System.IO.Compression;
 using System.Security.Cryptography;
