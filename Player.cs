@@ -93,12 +93,12 @@ private static float raystep = 0.2f;
 		if (!Collides(pos with { Z = to.Z })) pos.Z = to.Z;
 
 		bool onground = Collides(pos with { Y = pos.Y - 0.01f });
-		if (onground && Actions.ScanKeyJump()) vely = jumpspeed;
+		if (onground && Action.ScanKeyJump()) vely = jumpspeed;
 		vely = MathF.Max(vely - gravity * dt, -maxfall);
 
 		if (WorldManage.IsFluid(Cell(pos.X), Cell(pos.Y + bodymin.Y), Cell(pos.Z))) {
 			bool blocked = pos.X != to.X || pos.Z != to.Z;
-			if (!Actions.ScanKeyJump()) vely = -swimspeed / 2; // sinking
+			if (!Action.ScanKeyJump()) vely = -swimspeed / 2; // sinking
 			else vely = blocked ? jumpspeed : swimspeed; // the jump is for climbing out on the shore
 		}
 
@@ -119,9 +119,9 @@ private static float raystep = 0.2f;
 
 	public static void Update() {
 		MouseDelta = Raylib.GetMouseDelta();
-		Actions.ScanKeysBlock();
+		Action.ScanKeysBlock();
 		float dt = MathF.Min(Raylib.GetFrameTime(), 0.05f);
-		Vector3 move = Actions.ScanKeysMove() * new Vector3(walkspeed, walkspeed, Settings.Gamemode ? cspeed : 0.0f) * dt;
+		Vector3 move = Action.ScanKeysMove() * new Vector3(walkspeed, walkspeed, Settings.Gamemode ? cspeed : 0.0f) * dt;
 		Vector3 look = new Vector3(MouseDelta * sensitivity, 0.0f); // Z is the tilt, always 0
 		if (Settings.Gamemode) vely = 0.0f;
 		else Unstuck();
@@ -166,7 +166,7 @@ private static float raystep = 0.2f;
 		if (hit) {
 			// Don't let the player wall himself in, y -1 is outside of the world so nothing gets placed
 			if (!Settings.Gamemode && StandsIn(placeX, placeY, placeZ)) placeY = -1;
-			Actions.ScanActions(hitX, hitY, hitZ, placeX, placeY, placeZ);
+			Action.ScanActions(hitX, hitY, hitZ, placeX, placeY, placeZ);
 		}
 
 		//Camera.Position = new Vector3(posx, posy, posz);

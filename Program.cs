@@ -45,9 +45,9 @@ public static class Program {
 			Raylib.BeginDrawing();
 			Raylib.ClearBackground(Color.RayWhite);
 			if (!Menu.generalmenu && !Menu.settingsmenu) Player.Update();
-			Actions.ScanKeyQOL();
-			Menu.generalmenu = Actions.ScanKeyMenu();
-			Menu.settingsmenu = Actions.ScanKeySettings();
+			Action.ScanKeyQOL();
+			Menu.generalmenu = Action.ScanKeyMenu();
+			Menu.settingsmenu = Action.ScanKeySettings();
 			Mob.Update();
 			Raylib.BeginMode3D(Player.Camera);
 				Mob.Draw();

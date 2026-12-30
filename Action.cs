@@ -3,7 +3,7 @@ using System.Numerics;
 
 namespace tinycube;
 
-public static class Actions {
+public static class Action {
 
 	private static bool EligibleForPlaceBlock()
 	{
