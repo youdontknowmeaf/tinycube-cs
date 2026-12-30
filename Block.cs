@@ -36,5 +36,11 @@ public static class Block {
 		new("Coal ore", "coal_ore"),
 		new("Log", "log_top", "log", "log_top"),
 		new("Leaves", "leaves") { Opaque = false },
+		/* Syntax example
+		new("TNT lit",	"tnt_lit_up",	"tnt_lit_side",		"tnt_lit_botom") {	Fluid = true,	Falls = true,	Solid = false },
+			name		texture (up)	texture (sides)		texture (bottom)	public record Kind[] explains these
+			Mandatory	Mandatory		Optional			Optional			Optional
+																				I choose these to behave kinda like minecraft's lit TNT
+		 */
 	};
 }
