@@ -46,7 +46,7 @@ public static class Texture {
 		("log", "terrain.png", 4, 1, Color.DarkBrown),
 		("log_top", "terrain.png", 5, 1, Color.Beige),
 		("leaves", "terrain.png", 6, 1, Color.DarkGreen),
-		("char", "char.png", 0, 0, Color.Beige), // skin of Mob.cs, the whole image and not a tile
+		("mob_steve", "char.png", 0, 0, Color.Beige), // skin of Mob.cs, the whole image and not a tile
 		("crosshair", "gui/icons.png", 0, 0, Color.Black), // has to be last, it's not a block
 	};
 
