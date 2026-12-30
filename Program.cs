@@ -44,10 +44,10 @@ public static class Program {
 		while (!Raylib.WindowShouldClose() && !Helper.should_quit) {
 			Raylib.BeginDrawing();
 			Raylib.ClearBackground(Color.RayWhite);
-			if (!Menu.generalmenu && !Menu.settingsmenu) Player.Update();
+			if (!Menu.general_menu && !Menu.settings_menu) Player.Update();
 			Action.ScanKeyQOL();
-			Menu.generalmenu = Action.ScanKeyMenu();
-			Menu.settingsmenu = Action.ScanKeySettings();
+			Menu.general_menu = Action.ScanKeyMenu();
+			Menu.settings_menu = Action.ScanKeySettings();
 			Mob.Update();
 			Raylib.BeginMode3D(Player.Camera);
 				Mob.Draw();
@@ -55,20 +55,20 @@ public static class Program {
 			Raylib.EndMode3D();
 
 			Vector2 huj = Raylib.GetMousePosition();
-			Raylib.DrawTexture(Texture.crosshair,
-			(int)huj.X - Texture.crosshair.Width/2,
-			(int)huj.Y - Texture.crosshair.Height/2,
+			Raylib.DrawTexture(Texture.Crosshair,
+			(int)huj.X - Texture.Crosshair.Width/2,
+			(int)huj.Y - Texture.Crosshair.Height/2,
 			Color.White);
 
-			if (Menu.generalmenu)
+			if (Menu.general_menu)
 			{
 				if (Settings.Gamemode || Settings.Cheats) Menu.GeneralMenuUpdate();
 				else Menu.SurvivalMenuUpdate();
 			}
 
-			if (Menu.settingsmenu) Menu.SettingsMenuUpdate();
+			if (Menu.settings_menu) Menu.SettingsMenuUpdate();
 
-			Raylib.DrawText($"Current block: {Texture.atlas[Texture.CurrentBlock]}\nFPS: {Raylib.GetFPS()}\n" +
+			Raylib.DrawText($"Current block: {Texture.Atlas[Texture.current_block]}\nFPS: {Raylib.GetFPS()}\n" +
 			                $"Menus: 'O' - blocks select, 'P' - Settings\n" +
 			                $"Gamemode: {(Settings.Gamemode ? "Creative" : "Survival")}\n" +
 			                $"{(Settings.Cheats ? "Cheats activated\n" : "")}",

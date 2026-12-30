@@ -5,18 +5,18 @@ namespace tinycube;
 
 public static class Settings
 {
-    public static bool vsync { get; set; } = false;
-    public static bool fullscreen { get; set; } = false;
+    public static bool Vsync { get; set; } = false;
+    public static bool Fullscreen { get; set; } = false;
     public static int FPS { get; set; } = Info.MAX_FPS;
     public static bool fps_limit { get; set; } = true;
     public static bool Gamemode { get; set; } = true; // true = creative, false = survival
     public static bool Cheats { get; set; } = false; // not saved
     
-    public static float tmp_FOV { get; set; } = 45.0f;
+    public static float tmp_fov { get; set; } = 45.0f;
     
-    private static readonly string SettingsFile = "settings.json";
+    private static readonly string settings_file = "settings.json";
 
-    private static readonly JsonSerializerOptions JsonOptions = new()
+    private static readonly JsonSerializerOptions json_options = new()
     {
         WriteIndented = true
     };
@@ -24,7 +24,7 @@ public static class Settings
     private static string GetSettingsPath()
     {
         Directory.SetCurrentDirectory(AppContext.BaseDirectory);
-        return Path.Combine(AppContext.BaseDirectory, SettingsFile);
+        return Path.Combine(AppContext.BaseDirectory, settings_file);
     }
 
     public static void Load()
@@ -39,17 +39,17 @@ public static class Settings
         try
         {
             string json = File.ReadAllText(path);
-            var data = JsonSerializer.Deserialize<SettingsData>(json, JsonOptions);
+            var data = JsonSerializer.Deserialize<SettingsData>(json, json_options);
             if (data is null) return;
 
-            vsync = data.VSync;
-            fullscreen = data.Fullscreen;
+            Vsync = data.VSync;
+            Fullscreen = data.Fullscreen;
             FPS = Math.Clamp(data.FPS, 1, Info.MAX_FPS);
             fps_limit = data.FpsLimit;
             Gamemode = data.Creative;
-            tmp_FOV = Math.Clamp(data.tmp_FOV, Info.MIN_FOV, Info.MAX_FOV);
-            Player.FOV = tmp_FOV;
-            Player.Camera.FovY = tmp_FOV;
+            tmp_fov = Math.Clamp(data.tmp_FOV, Info.MIN_FOV, Info.MAX_FOV);
+            Player.FOV = tmp_fov;
+            Player.Camera.FovY = tmp_fov;
         }
         catch (Exception ex)
         {
@@ -62,8 +62,8 @@ public static class Settings
         string path = GetSettingsPath();
         try
         {
-            var data = new SettingsData(vsync, fullscreen, FPS, tmp_FOV, fps_limit, Gamemode);
-            string json = JsonSerializer.Serialize(data, JsonOptions);
+            var data = new SettingsData(Vsync, Fullscreen, FPS, tmp_fov, fps_limit, Gamemode);
+            string json = JsonSerializer.Serialize(data, json_options);
             File.WriteAllText(path, json);
         }
         catch (Exception ex)
@@ -77,13 +77,13 @@ public static class Settings
         ToggleFullscreen();
         ToggleVSync();
         Raylib.SetTargetFPS(fps_limit ? FPS : 0); // 0 = no limit
-        Player.FOV = tmp_FOV;
-        Player.Camera.FovY = tmp_FOV;
+        Player.FOV = tmp_fov;
+        Player.Camera.FovY = tmp_fov;
     }
     
     public static void ToggleFullscreen()
     {
-        if (fullscreen)
+        if (Fullscreen)
         {
             Raylib.SetWindowState(ConfigFlags.FullscreenMode);
         }
@@ -94,7 +94,7 @@ public static class Settings
     }
     
     public static void ToggleVSync() {
-        if (vsync)
+        if (Vsync)
         {
             Raylib.SetWindowState(ConfigFlags.VSyncHint);
         }

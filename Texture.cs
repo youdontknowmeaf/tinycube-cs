@@ -5,19 +5,19 @@ using System.Security.Cryptography;
 namespace tinycube;
 
 public static class Texture {
-	public static Texture2D[] map = new Texture2D[69]; // max txts for testing
-	private static bool[] loaded = new bool[69];
-	public static String[] atlas = new String[70];
-	public static Texture2D crosshair;
+	public static Texture2D[] Map = new Texture2D[69]; // max txts for testing
+	private static bool[] Loaded = new bool[69];
+	public static String[] Atlas = new String[70];
+	public static Texture2D Crosshair;
 
-	public static int CurrentBlock = 0;
+	public static int current_block = 0;
 	
 	// Minecraft Classic 0.30 straight from Mojang's server, so we don't have to bundle their textures
-	private const string JarUrl = "https://launcher.mojang.com/v1/objects/54622801f5ef1bcc1549a842c5b04cb5d5583005/client.jar";
-	private const string JarSha1 = "54622801F5EF1BCC1549A842C5B04CB5D5583005";
+	private const string JAR_URL = "https://launcher.mojang.com/v1/objects/54622801f5ef1bcc1549a842c5b04cb5d5583005/client.jar";
+	private const string JAR_SHA1 = "54622801F5EF1BCC1549A842C5B04CB5D5583005";
 
 	// Our file in txt (without .png), where it is in the jar, which 16x16 tile of that image it is
-	// and a plain color for when there is no file. Position on this list = position in map
+	// and a plain color for when there is no file. Position on this list = position in Map
 	private static readonly (string name, string source, int x, int y, Color plain)[] Classic = {
 		("grass", "terrain.png", 0, 0, Color.Green),
 		("cobblestone", "terrain.png", 0, 1, Color.Gray),
@@ -47,7 +47,7 @@ public static class Texture {
 		return $"./txt/{name}.png";
 	}
 
-	// Position in map
+	// Position in Map
 	public static byte Find(string name) {
 		int i = Array.FindIndex(Classic, t => t.name == name);
 		if (i < 0) throw new ArgumentException($"There is no texture called {name} in Texture.cs");
@@ -61,8 +61,8 @@ public static class Texture {
 		try {
 			Console.WriteLine("[Texture] Downloading classic textures from Mojang...");
 			using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-			byte[] data = http.GetByteArrayAsync(JarUrl).GetAwaiter().GetResult();
-			if (Convert.ToHexString(SHA1.HashData(data)) != JarSha1)
+			byte[] data = http.GetByteArrayAsync(JAR_URL).GetAwaiter().GetResult();
+			if (Convert.ToHexString(SHA1.HashData(data)) != JAR_SHA1)
 				throw new InvalidDataException("downloaded file is not the one we expected");
 
 			using var jar = new ZipArchive(new MemoryStream(data));
@@ -89,28 +89,28 @@ public static class Texture {
 Directory.SetCurrentDirectory(AppContext.BaseDirectory); //fix
 		DownloadMissing();
 		// crosshair n other useless shit will go here.
-		crosshair = Raylib.LoadTexture(PathOf("crosshair"));
+		Crosshair = Raylib.LoadTexture(PathOf("crosshair"));
 		
 		// txts
-		atlas[69] = "NIL";
+		Atlas[69] = "NIL";
 		for(int i = 0; i < Block.All.Length; i++)
-			atlas[i] = Block.All[i].Name;
+			Atlas[i] = Block.All[i].Name;
 		for(int i = 0; i < Classic.Length - 1; i++) {
-			map[i] = Raylib.LoadTexture(PathOf(Classic[i].name)); loaded[i] = true;
-			if (map[i].Id != 0) continue;
+			Map[i] = Raylib.LoadTexture(PathOf(Classic[i].name)); Loaded[i] = true;
+			if (Map[i].Id != 0) continue;
 			// No texture = black block, so use a plain color when there is nothing better
 			Color plain = Classic[i].plain;
 			Image image = Raylib.GenImageChecked(16, 16, 8, 8, plain, Raylib.ColorBrightness(plain, -0.1f));
-			map[i] = Raylib.LoadTextureFromImage(image);
+			Map[i] = Raylib.LoadTextureFromImage(image);
 			Raylib.UnloadImage(image);
 		}
 	}
 
 	public static void Uninit() {
-		for(int i = 0; i < map.Length; i++)
-			if (loaded[i])
-				Raylib.UnloadTexture(map[i]);
+		for(int i = 0; i < Map.Length; i++)
+			if (Loaded[i])
+				Raylib.UnloadTexture(Map[i]);
 		
-		Raylib.UnloadTexture(crosshair);
+		Raylib.UnloadTexture(Crosshair);
 	}
 }

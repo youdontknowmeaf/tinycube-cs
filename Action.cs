@@ -8,27 +8,27 @@ public static class Action {
 	private static bool EligibleForPlaceBlock()
 	{
 		if (Settings.Cheats || Settings.Gamemode) return true;
-		if (!Settings.Gamemode && Player.Inventory[Texture.CurrentBlock] != 0) return true;
+		if (!Settings.Gamemode && Player.Inventory[Texture.current_block] != 0) return true;
 		return false;
 	}
 	
-public static void ScanActions(int hitX, int hitY, int hitZ, int placeX, int placeY, int placeZ) {
-	if (Raylib.IsMouseButtonPressed(MouseButton.Left) && WorldManage.WorldData[hitX, hitY, hitZ] != Block.BEDROCK) {
-		Player.CountBlock(WorldManage.WorldData[hitX, hitY, hitZ], 1);
-		WorldManage.SetBlock(hitX, hitY, hitZ, WorldManage.AIR);
+public static void ScanActions(int hit_x, int hit_y, int hit_z, int place_x, int place_y, int place_z) {
+	if (Raylib.IsMouseButtonPressed(MouseButton.Left) && WorldManage.WorldData[hit_x, hit_y, hit_z] != Block.BEDROCK) {
+		Player.CountBlock(WorldManage.WorldData[hit_x, hit_y, hit_z], 1);
+		WorldManage.SetBlock(hit_x, hit_y, hit_z, WorldManage.AIR);
 	}
-	if (Raylib.IsMouseButtonPressed(MouseButton.Right) && WorldManage.InWorld(placeX, placeY, placeZ) && EligibleForPlaceBlock()) {
-		Player.CountBlock(Texture.CurrentBlock, -1);
-		WorldManage.SetBlock(placeX, placeY, placeZ, Texture.CurrentBlock);
+	if (Raylib.IsMouseButtonPressed(MouseButton.Right) && WorldManage.InWorld(place_x, place_y, place_z) && EligibleForPlaceBlock()) {
+		Player.CountBlock(Texture.current_block, -1);
+		WorldManage.SetBlock(place_x, place_y, place_z, Texture.current_block);
 	}
 }
 
 public static void ScanKeysBlock() {
 	if (Raylib.IsKeyPressed(KeyboardKey.One)) {
-		Texture.CurrentBlock = 0;
+		Texture.current_block = 0;
 	}
 	if (Raylib.IsKeyPressed(KeyboardKey.Two)) {
-		Texture.CurrentBlock = 1;
+		Texture.current_block = 1;
 	}
 }
 
@@ -54,21 +54,21 @@ public static bool ScanKeyMenu()
 	if (Raylib.IsKeyPressed(KeyboardKey.F3)) Settings.Cheats = !Settings.Cheats;
 	
 	if (Raylib.IsKeyPressed(KeyboardKey.O)) {
-		bool next = !Menu.generalmenu;
+		bool next = !Menu.general_menu;
 		if (next) {
-			Menu.settingsmenu = false;
+			Menu.settings_menu = false;
 			Raylib.EnableCursor();
 		} else {
 			Raylib.DisableCursor();
 		}
 		return next;
 	}
-	return Menu.generalmenu;
+	return Menu.general_menu;
 }
 
 public static void ScanKeyQOL() {
 	if(Raylib.IsKeyPressed(KeyboardKey.F11)) {
-		Settings.fullscreen = !Settings.fullscreen;
+		Settings.Fullscreen = !Settings.Fullscreen;
 		Settings.Apply();
 	}
 }
@@ -77,10 +77,10 @@ public static bool ScanKeySettings()
 {
 	if (Raylib.IsKeyPressed(KeyboardKey.P))
 	{
-		bool next = !Menu.settingsmenu;
+		bool next = !Menu.settings_menu;
 		if (next)
 		{
-			Menu.generalmenu = false;
+			Menu.general_menu = false;
 			Raylib.EnableCursor();
 		}
 		else
@@ -89,6 +89,6 @@ public static bool ScanKeySettings()
 		}
 		return next;
 	}
-	return Menu.settingsmenu;
+	return Menu.settings_menu;
 }
 }

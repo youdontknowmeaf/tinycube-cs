@@ -21,8 +21,8 @@ void Check(string name, int area, int rects) {
 	Console.WriteLine($"OK {name}");
 }
 
-void Fill(int minx, int maxx, byte id) {
-	for(int x = minx; x <= maxx; x++)
+void Fill(int min_x, int max_x, byte id) {
+	for(int x = min_x; x <= max_x; x++)
 	for(int y = 0; y < 3; y++)
 	for(int z = 0; z < 3; z++)
 		WorldManage.WorldData[x, y, z] = id;

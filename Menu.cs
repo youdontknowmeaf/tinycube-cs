@@ -5,18 +5,18 @@ using ImGuiNET;
 namespace tinycube;
 
 public static class Menu {
-	public static bool generalmenu = false;
-	public static bool settingsmenu = false;
+	public static bool general_menu = false;
+	public static bool settings_menu = false;
 
 	private static int tmp_fps = Settings.FPS;
-	private static bool tmp_vsync = Settings.vsync;
-	private static bool tmp_fullscreen = Settings.fullscreen;
+	private static bool tmp_vsync = Settings.Vsync;
+	private static bool tmp_fullscreen = Settings.Fullscreen;
 
 	private static bool fps_limit = Settings.fps_limit;
 
 	private static float tmp_fov = Player.FOV;
 		
-	private static int lastW, lastH;
+	private static int last_w, last_h;
 
 	public static void Init() {
 		rlImGui.Setup(true);
@@ -31,7 +31,7 @@ public static class Menu {
 			ImGui.Text("Menu:");
 			ImGui.Separator();
 			for(int id = 0; id < Block.All.Length; id++)
-				ImGui.RadioButton(Block.All[id].Name, ref Texture.CurrentBlock, id);
+				ImGui.RadioButton(Block.All[id].Name, ref Texture.current_block, id);
 			ImGui.Separator();
 			ImGui.Text("Debug:");
 			ImGui.Text($"Version: {Info.Version}");
@@ -89,21 +89,21 @@ public static class Menu {
 			ImGui.Separator();
 			if (ImGui.Button("Save"))
 			{
-				Settings.vsync = tmp_vsync;
-				Settings.fullscreen = tmp_fullscreen;
+				Settings.Vsync = tmp_vsync;
+				Settings.Fullscreen = tmp_fullscreen;
 				Settings.FPS = tmp_fps;
 				Settings.fps_limit = fps_limit;
-				Settings.tmp_FOV = tmp_fov;
+				Settings.tmp_fov = tmp_fov;
 				Settings.Save();
 			}
 			ImGui.SameLine();
 			if (ImGui.Button("Apply"))
 			{
-				Settings.vsync = tmp_vsync;
-				Settings.fullscreen = tmp_fullscreen;
+				Settings.Vsync = tmp_vsync;
+				Settings.Fullscreen = tmp_fullscreen;
 				Settings.FPS = tmp_fps;
 				Settings.fps_limit = fps_limit;
-				Settings.tmp_FOV = tmp_fov;
+				Settings.tmp_fov = tmp_fov;
 				Settings.Apply();
 			} } ImGui.End();
 		rlImGui.End();
@@ -201,7 +201,7 @@ public static class Menu {
 			{
 				if (Player.Inventory[i] > 0)
 				{
-					ImGui.RadioButton($"{Texture.atlas[i]}: {Player.Inventory[i]}", ref Texture.CurrentBlock, i);
+					ImGui.RadioButton($"{Texture.Atlas[i]}: {Player.Inventory[i]}", ref Texture.current_block, i);
 				}
 			}
 		}
@@ -212,11 +212,11 @@ public static class Menu {
 	private static void UpdateFontScale() {
 		int w = Raylib.GetScreenWidth();
 		int h = Raylib.GetScreenHeight();
-		if (w == lastW && h == lastH) return;
-		lastW = w;
-		lastH = h;
-		float targetPx = Math.Min(w, h) * 0.03f;
-		SetMenuFontSize(Math.Clamp(targetPx / 13f, 1.0f, 3.0f));
+		if (w == last_w && h == last_h) return;
+		last_w = w;
+		last_h = h;
+		float target_px = Math.Min(w, h) * 0.03f;
+		SetMenuFontSize(Math.Clamp(target_px / 13f, 1.0f, 3.0f));
 	}
 
 	public static void SetMenuFontSize(float shit) {

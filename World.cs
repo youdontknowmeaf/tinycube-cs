@@ -76,7 +76,7 @@ void main() {
 		return v.X != 0 ? 0 : v.Y != 0 ? 1 : 2;
 	}
 
-	// Texture (position in Texture.map) -> vertices of all its visible faces. No GPU stuff here.
+	// Texture (position in Texture.Map) -> vertices of all its visible faces. No GPU stuff here.
 	// Goes through the chunk layer by layer and merges faces with the same texture
 	// into big rectangles (greedy meshing), the texture just repeats on them.
 	public Dictionary<int, List<(Vector3 pos, Vector2 uv)>> VisibleFaces() {
@@ -196,7 +196,7 @@ void main() {
 		foreach (var (id, mesh) in meshes) {
 			if (id == water != onlywater) continue;
 			unsafe {
-				material.Maps[(int)MaterialMapIndex.Diffuse].Texture = Texture.map[id];
+				material.Maps[(int)MaterialMapIndex.Diffuse].Texture = Texture.Map[id];
 			}
 			Raylib.DrawMesh(mesh, material, Matrix4x4.Identity);
 		}
