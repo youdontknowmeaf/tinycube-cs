@@ -60,7 +60,7 @@ On start the game looks for these files in the `txt` folder next to the executab
 - water.png, lava.png
 - bricks.png
 - snow.png (white wool, classic has no snow)
-- char.png (skin of the mob, 64x32)
+- mob_steve.png (skin of the mob, 64x32)
 - crosshair.png
 
 Files that already exist are never overwritten, so to use your own textures just put your 16x16 images there with the same names. To get the classic ones back delete them.

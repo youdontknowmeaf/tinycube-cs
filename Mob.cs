@@ -89,7 +89,7 @@ public class Mob {
 
 	// Has to be called before the world is drawn, or he won't be visible through water
 	public static void Draw() {
-		Rlgl.SetTexture(Texture.Map[Texture.Find("char")].Id);
+		Rlgl.SetTexture(Texture.Map[Texture.Find("mob_steve")].Id);
 		Rlgl.Begin(DrawMode.Quads);
 		Rlgl.Color4ub(255, 255, 255, 255);
 		foreach (Mob mob in All) mob.DrawBody();
