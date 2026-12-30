@@ -28,7 +28,8 @@ private static float swim_speed = 3.0f;
 private static float max_fall = 18.0f; // at the max frame time that is under 1 block, so no falling through the floor
 
 // Player's body around the camera
-private static Vector3 body_min = new Vector3(-0.3f, -Info.eye_height, -0.3f);
+public const float eye_height = 1.6f; // above the feet, mobs have the same
+private static Vector3 body_min = new Vector3(-0.3f, -eye_height, -0.3f);
 private static Vector3 body_max = new Vector3(0.3f, 0.2f, 0.3f);
 
 private static float Reach = 10.0f; // self explanatory tbh

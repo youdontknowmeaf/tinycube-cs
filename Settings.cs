@@ -15,12 +15,15 @@ public static class Settings
 {
     public static bool Vsync { get; set; } = false;
     public static bool Fullscreen { get; set; } = false;
-    public static int Fps { get; set; } = Info.max_fps;
+    public static int Fps { get; set; } = max_fps;
     public static bool fps_limit { get; set; } = true;
     public static bool Gamemode { get; set; } = true; // true = creative, false = survival
     public static bool Cheats { get; set; } = false; // not saved
     
     public static float tmp_fov { get; set; } = 45.0f;
+
+    public const int max_fps = 1024;
+    public const float min_fov = 1.0f, max_fov = 110.0f;
     
     private static readonly string settings_file = "settings.json";
 
@@ -52,10 +55,10 @@ public static class Settings
 
             Vsync = data.VSync;
             Fullscreen = data.Fullscreen;
-            Fps = Math.Clamp(data.Fps, 1, Info.max_fps);
+            Fps = Math.Clamp(data.Fps, 1, max_fps);
             fps_limit = data.FpsLimit;
             Gamemode = data.Creative;
-            tmp_fov = Math.Clamp(data.tmp_fov, Info.min_fov, Info.max_fov);
+            tmp_fov = Math.Clamp(data.tmp_fov, min_fov, max_fov);
             Player.Fov = tmp_fov;
             Player.Camera.FovY = tmp_fov;
         }
@@ -118,5 +121,5 @@ public static class Settings
         Load();
     }
     
-    private record SettingsData(bool VSync = false, bool Fullscreen = false, [property: JsonPropertyName("FPS")] int Fps = Info.max_fps, [property: JsonPropertyName("tmp_FOV")] float tmp_fov = 45.0f, bool FpsLimit = true, bool Creative = true);
+    private record SettingsData(bool VSync = false, bool Fullscreen = false, [property: JsonPropertyName("FPS")] int Fps = max_fps, [property: JsonPropertyName("tmp_FOV")] float tmp_fov = 45.0f, bool FpsLimit = true, bool Creative = true);
 }

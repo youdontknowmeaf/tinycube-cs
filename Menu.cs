@@ -70,7 +70,7 @@ public static class Menu {
 			ImGui.Text("Game");
 			ImGui.Separator();
 			ImGui.Text("Field of view");
-			ImGui.SliderFloat("FOV", ref tmp_fov, Info.min_fov, Info.max_fov, FunFov(tmp_fov));
+			ImGui.SliderFloat("FOV", ref tmp_fov, Settings.min_fov, Settings.max_fov, FunFov(tmp_fov));
 			ImGui.Text("Gamemode");
 			if(ImGui.RadioButton("Creative", Settings.Gamemode)) Settings.Gamemode = true;
 			ImGui.SameLine();
@@ -92,7 +92,7 @@ public static class Menu {
 			if(ImGui.RadioButton("Unlimitted", !fps_limit)) fps_limit = false;
 			ImGui.SameLine();
 			if(ImGui.RadioButton("Capped", fps_limit)) fps_limit = true;
-			if(fps_limit) ImGui.DragInt("FPS", ref tmp_fps, 1f, 1, Info.max_fps);
+			if(fps_limit) ImGui.DragInt("FPS", ref tmp_fps, 1f, 1, Settings.max_fps);
 			ImGui.Separator();
 			if (ImGui.Button("Save"))
 			{
