@@ -28,6 +28,7 @@ namespace tinycube;
 public static class Program {
 	public static void Main()
 	{
+		if (Helper.is_web_assembly) return;
 		Settings.Init();
 		Raylib.InitWindow(1280, 720, Info.Name);
 		// default cuz alot of people still use >1920x1080 displays
@@ -37,6 +38,7 @@ public static class Program {
 		Raylib.SetWindowState(ConfigFlags.ResizableWindow);
 
 		Texture.Init();
+		Audio.Init();
 		
 		Menu.Init();
 
@@ -45,10 +47,10 @@ public static class Program {
 		if (!Helper.should_quit) {
 			WorldManage.InitWorld();
 			Player.Init();
-			Mob.InitMob();
 		}
-		
-		while (!Raylib.WindowShouldClose() && !Helper.should_quit) {
+
+		while (!Raylib.WindowShouldClose() && !Helper.should_quit)
+		{
 			Raylib.BeginDrawing();
 			Raylib.ClearBackground(Color.RayWhite);
 			if (!Menu.general_menu && !Menu.settings_menu) Player.Update();
@@ -57,15 +59,15 @@ public static class Program {
 			Menu.settings_menu = Action.ScanKeySettings();
 			Mob.Update();
 			Raylib.BeginMode3D(Player.Camera);
-				Mob.Draw();
-				WorldManage.DrawWorld();
+			Mob.Draw();
+			WorldManage.DrawWorld();
 			Raylib.EndMode3D();
 
 			Vector2 huj = Raylib.GetMousePosition();
 			Raylib.DrawTexture(Texture.Crosshair,
-			(int)huj.X - Texture.Crosshair.Width/2,
-			(int)huj.Y - Texture.Crosshair.Height/2,
-			Color.White);
+				(int)huj.X - Texture.Crosshair.Width / 2,
+				(int)huj.Y - Texture.Crosshair.Height / 2,
+				Color.White);
 
 			if (Menu.general_menu)
 			{
@@ -75,18 +77,14 @@ public static class Program {
 
 			if (Menu.settings_menu) Menu.SettingsMenuUpdate();
 
-			Raylib.DrawText($"Current block: {Texture.Atlas[Texture.current_block]}\nFPS: {Raylib.GetFPS()}{(Settings.Vsync ? " VSync ON" : Settings.FPS)}\n" +
-			                $"Menus: 'O' - blocks select, 'P' - Settings\n" +
-			                $"Gamemode: {(Settings.Gamemode ? "Creative" : "Survival")}\n" +
-			                $"{(Settings.Cheats ? "Cheats activated\n" : "")}",
-				10, 10, 
-				Helper.GetFontSize(),
-				Color.Black);
+			Menu.OverlayUpdate();
 			Raylib.EndDrawing();
 		}
+
 		WorldManage.Unload();
-		Texture.Uninit();
-		Menu.Uninit();
-		Raylib.CloseWindow();
+			Texture.Uninit();
+			Audio.Uninit();
+			Menu.Uninit();
+			Raylib.CloseWindow();
 	}
 }

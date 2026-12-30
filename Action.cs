@@ -22,10 +22,12 @@ public static void ScanActions(int hit_x, int hit_y, int hit_z, int place_x, int
 	if (Raylib.IsMouseButtonPressed(MouseButton.Left) && WorldManage.WorldData[hit_x, hit_y, hit_z] != Block.Bedrock) {
 		Player.CountBlock(WorldManage.WorldData[hit_x, hit_y, hit_z], 1);
 		WorldManage.SetBlock(hit_x, hit_y, hit_z, WorldManage.Air);
+		Audio.PlaySfx(Audio.hit_block);
 	}
 	if (Raylib.IsMouseButtonPressed(MouseButton.Right) && WorldManage.InWorld(place_x, place_y, place_z) && EligibleForPlaceBlock()) {
 		Player.CountBlock(Texture.current_block, -1);
 		WorldManage.SetBlock(place_x, place_y, place_z, Texture.current_block);
+		Audio.PlaySfx(Audio.place_block);
 	}
 }
 

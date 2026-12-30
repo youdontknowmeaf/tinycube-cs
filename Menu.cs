@@ -2,7 +2,7 @@
 Owner: Hekate_
 Written by: Hekate_ (98%)
 Desc:
-ImGui graphical menus, functions
+ImGui graphical menus, functions, etc.
 */
 
 using Raylib_cs;
@@ -58,6 +58,17 @@ public static class Menu {
 			return f.ToString();
 		else
 			return "Quake pro";
+	}
+
+	public static void OverlayUpdate()
+	{
+		Raylib.DrawText($"Current block: {Texture.Atlas[Texture.current_block]}\nFPS: {Raylib.GetFPS()}{(Settings.Vsync ? " VSync ON" : Settings.FPS)}\n" +
+		                $"Menus: 'O' - blocks select, 'P' - Settings\n" +
+		                $"Gamemode: {(Settings.Gamemode ? "Creative" : "Survival")}\n" +
+		                $"{(Settings.Cheats ? "Cheats activated\n" : "")}",
+			10, 10, 
+			Helper.GetFontSize(),
+			Color.Black);
 	}
 	
 	public static void SettingsMenuUpdate()

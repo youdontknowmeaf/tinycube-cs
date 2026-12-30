@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace tinycube;
 
-// Easter eggs. Off unless there is a lolcat.json next to the executable with: { "GHikwh782hh": true }
+
 public static class Lolcat {
 	public static bool GHikwh782hh = Load();
 
