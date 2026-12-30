@@ -1,3 +1,10 @@
+/*
+Owner: Hekate_
+Written by: Hekate_ and Claude (Nmac) (50/50)
+Desc:
+A collection or user-modifiable variables (dependency of Menu.cs)
+*/
+
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Raylib_cs;
