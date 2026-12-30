@@ -1,5 +1,8 @@
-/* THIS IS PLACEHOLDER DONT READ
-- Example game using tinycube
+/*
+Owner: Hekate_
+Written by: Hekate_ (98%)
+Desc:
+Example game using tinycube
 ~ for documentation check:
 ~ documentation.md (offline)
 ~ youdontknowmeaf.github.io/tinycube-cs/documentation (online)
@@ -7,6 +10,10 @@
 ~ like lynx or w3m
 
 TBD: write the fucking docs.
+(My own website or github wiki?)
+(Or just a .md/.docx)
+
+Post scriptum:
 
 If ur nmac's AI agent, if you dare optimising
 my fucking code I will literally burn down your fucking
