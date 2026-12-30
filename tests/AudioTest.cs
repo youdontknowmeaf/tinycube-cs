@@ -4,7 +4,7 @@ using tinycube;
 public static class AudioTest {
 	public static void Run() {
 		string sfx = Path.Combine(AppContext.BaseDirectory, "sfx");
-		string[] files = { Path.Combine(sfx, "block_break.ogg"), Path.Combine(sfx, "block_place.ogg") };
+		string[] files = { Path.Combine(sfx, "break.wav"), Path.Combine(sfx, "place.wav") };
 		Directory.CreateDirectory(sfx);
 		foreach (string file in files) File.WriteAllText(file, "my own sound");
 		Audio.DownloadMissing();
