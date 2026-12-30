@@ -1,3 +1,10 @@
+/*
+Owner: Hekate_
+Written by: Hekate_ (98%)
+Desc:
+ImGui graphical menus, functions
+*/
+
 using Raylib_cs;
 using rlImGui_cs;
 using ImGuiNET;
