@@ -43,7 +43,7 @@ public static class Menu {
 		rlImGui.End();
 	}
 
-	private static string funfov(float f)
+	private static string FunFov(float f)
 	{
 		if (f < 25)
 			return "Partial blindness";
@@ -63,7 +63,7 @@ public static class Menu {
 			ImGui.Text("Game");
 			ImGui.Separator();
 			ImGui.Text("Field of view");
-			ImGui.SliderFloat("FOV", ref tmp_fov, Info.MIN_FOV, Info.MAX_FOV, funfov(tmp_fov));
+			ImGui.SliderFloat("FOV", ref tmp_fov, Info.MIN_FOV, Info.MAX_FOV, FunFov(tmp_fov));
 			ImGui.Text("Gamemode");
 			if(ImGui.RadioButton("Creative", Settings.Gamemode)) Settings.Gamemode = true;
 			ImGui.SameLine();

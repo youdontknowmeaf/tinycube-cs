@@ -33,16 +33,16 @@ public static void ScanKeysBlock() {
 }
 
 // 1 if the first key is held, -1 if the second one, 0 if none or both
-private static int axis(KeyboardKey plus, KeyboardKey minus) {
+private static int Axis(KeyboardKey plus, KeyboardKey minus) {
 	return (Raylib.IsKeyDown(plus) ? 1 : 0) - (Raylib.IsKeyDown(minus) ? 1 : 0);
 }
 
 // X - forward, Y - right, Z - up (only used when flying)
 public static Vector3 ScanKeysMove() {
 	return new Vector3(
-		axis(KeyboardKey.W, KeyboardKey.S),
-		axis(KeyboardKey.D, KeyboardKey.A),
-		axis(KeyboardKey.Space, KeyboardKey.LeftShift));
+		Axis(KeyboardKey.W, KeyboardKey.S),
+		Axis(KeyboardKey.D, KeyboardKey.A),
+		Axis(KeyboardKey.Space, KeyboardKey.LeftShift));
 }
 
 public static bool ScanKeyJump() {
