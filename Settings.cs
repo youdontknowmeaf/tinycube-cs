@@ -15,7 +15,7 @@ public static class Settings
 {
     public static bool Vsync { get; set; } = false;
     public static bool Fullscreen { get; set; } = false;
-    public static int Fps { get; set; } = max_fps;
+    public static int FPS { get; set; } = max_fps;
     public static bool fps_limit { get; set; } = true;
     public static bool Gamemode { get; set; } = true; // true = creative, false = survival
     public static bool Cheats { get; set; } = false; // not saved
@@ -55,7 +55,7 @@ public static class Settings
 
             Vsync = data.VSync;
             Fullscreen = data.Fullscreen;
-            Fps = Math.Clamp(data.Fps, 1, max_fps);
+            FPS = Math.Clamp(data.FPS, 1, max_fps);
             fps_limit = data.FpsLimit;
             Gamemode = data.Creative;
             tmp_fov = Math.Clamp(data.tmp_fov, min_fov, max_fov);
@@ -73,7 +73,7 @@ public static class Settings
         string path = GetSettingsPath();
         try
         {
-            var data = new SettingsData(Vsync, Fullscreen, Fps, tmp_fov, fps_limit, Gamemode);
+            var data = new SettingsData(Vsync, Fullscreen, FPS, tmp_fov, fps_limit, Gamemode);
             string json = JsonSerializer.Serialize(data, json_options);
             File.WriteAllText(path, json);
         }
@@ -87,7 +87,7 @@ public static class Settings
     {
         ToggleFullscreen();
         ToggleVSync();
-        Raylib.SetTargetFPS(fps_limit ? Fps : 0); // 0 = no limit
+        Raylib.SetTargetFPS(fps_limit ? FPS : 0); // 0 = no limit
         Player.Fov = tmp_fov;
         Player.Camera.FovY = tmp_fov;
     }
@@ -121,5 +121,5 @@ public static class Settings
         Load();
     }
     
-    private record SettingsData(bool VSync = false, bool Fullscreen = false, [property: JsonPropertyName("FPS")] int Fps = max_fps, [property: JsonPropertyName("tmp_FOV")] float tmp_fov = 45.0f, bool FpsLimit = true, bool Creative = true);
+    private record SettingsData(bool VSync = false, bool Fullscreen = false, int FPS = max_fps, [property: JsonPropertyName("tmp_FOV")] float tmp_fov = 45.0f, bool FpsLimit = true, bool Creative = true);
 }
