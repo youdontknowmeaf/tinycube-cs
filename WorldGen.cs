@@ -18,11 +18,11 @@ public static class WorldGen {
 		}
 		Terrain();
 		int area = WorldManage.CHUNKS * WorldManage.CHUNKS;
-		Veins(Block.COAL_ORE, area * 4);
-		Veins(Block.IRON_ORE, area * 3);
-		Veins(Block.GRAVEL, area * 2);
-		Veins(Block.GOLD_ORE, area);
-		Veins(Block.LAVA, area / 2);
+		Veins(Block.coal_ore, area * 4);
+		Veins(Block.iron_ore, area * 3);
+		Veins(Block.Gravel, area * 2);
+		Veins(Block.gold_ore, area);
+		Veins(Block.Lava, area / 2);
 		for(int i = 0; i < area * props.TreesPerChunk; i++)
 			Tree(random.Next(2, WorldManage.SIZE - 2), random.Next(2, WorldManage.SIZE - 2));
 	}
@@ -32,7 +32,7 @@ public static class WorldGen {
 		for(int x = 0; x < WorldManage.SIZE; x++)
 		for(int y = 0; y < WorldManage.HEIGHT; y++)
 		for(int z = 0; z < WorldManage.SIZE; z++)
-			WorldManage.WorldData[x, y, z] = y switch { 0 => Block.BEDROCK, < 3 => Block.DIRT, 3 => Block.GRASS, _ => WorldManage.AIR };
+			WorldManage.WorldData[x, y, z] = y switch { 0 => Block.Bedrock, < 3 => Block.Dirt, 3 => Block.Grass, _ => WorldManage.AIR };
 	}
 
 	// Hills made out of perlin noise
@@ -49,12 +49,12 @@ public static class WorldGen {
 	}
 
 	private static byte Layer(int y, int top) {
-		if (y == 0) return Block.BEDROCK;
-		if (y > top) return y <= props.WaterLevel ? Block.WATER : WorldManage.AIR;
-		if (y < top - 3) return Block.STONE;
-		if (top <= props.WaterLevel) return Block.SAND; // beaches and bottom of lakes
-		if (y < top) return Block.DIRT;
-		return top >= props.SnowHeight ? Block.SNOW : Block.GRASS;
+		if (y == 0) return Block.Bedrock;
+		if (y > top) return y <= props.WaterLevel ? Block.Water : WorldManage.AIR;
+		if (y < top - 3) return Block.Stone;
+		if (top <= props.WaterLevel) return Block.Sand; // beaches and bottom of lakes
+		if (y < top) return Block.Dirt;
+		return top >= props.SnowHeight ? Block.Snow : Block.Grass;
 	}
 
 	// Blobs of 10 to 30 blocks inside of stone
@@ -62,7 +62,7 @@ public static class WorldGen {
 		for(int i = 0; i < count; i++) {
 			int x = random.Next(WorldManage.SIZE), y = random.Next(WorldManage.HEIGHT), z = random.Next(WorldManage.SIZE);
 			for(int left = random.Next(10, 31); left > 0; left--) {
-				if (WorldManage.InWorld(x, y, z) && WorldManage.WorldData[x, y, z] == Block.STONE)
+				if (WorldManage.InWorld(x, y, z) && WorldManage.WorldData[x, y, z] == Block.Stone)
 					WorldManage.WorldData[x, y, z] = id;
 				switch (random.Next(3)) { // go to a random neighbour
 					case 0: x += random.Next(2) * 2 - 1; break;
@@ -77,7 +77,7 @@ public static class WorldGen {
 		int ground = WorldManage.GroundHeight(x, z);
 		int height = random.Next(4, 7);
 		if (ground == 0 || ground + height >= WorldManage.HEIGHT) return;
-		if (WorldManage.WorldData[x, ground - 1, z] != Block.GRASS) return;
+		if (WorldManage.WorldData[x, ground - 1, z] != Block.Grass) return;
 
 		int top = ground + height;
 		for(int y = top - 3; y <= top; y++) {
@@ -87,11 +87,11 @@ public static class WorldGen {
 				bool corner = Math.Abs(dx) == radius && Math.Abs(dz) == radius;
 				if (corner && (y == top || random.Next(2) == 0)) continue; // + shape on the top
 				if (WorldManage.WorldData[x + dx, y, z + dz] == WorldManage.AIR)
-					WorldManage.WorldData[x + dx, y, z + dz] = Block.LEAVES;
+					WorldManage.WorldData[x + dx, y, z + dz] = Block.Leaves;
 			}
 		}
 		for(int y = ground; y < top; y++)
-			WorldManage.WorldData[x, y, z] = Block.LOG;
-		WorldManage.WorldData[x, ground - 1, z] = Block.DIRT;
+			WorldManage.WorldData[x, y, z] = Block.Log;
+		WorldManage.WorldData[x, ground - 1, z] = Block.Dirt;
 	}
 }

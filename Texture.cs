@@ -13,8 +13,8 @@ public static class Texture {
 	public static int current_block = 0;
 	
 	// Minecraft Classic 0.30 straight from Mojang's server, so we don't have to bundle their textures
-	private const string JAR_URL = "https://launcher.mojang.com/v1/objects/54622801f5ef1bcc1549a842c5b04cb5d5583005/client.jar";
-	private const string JAR_SHA1 = "54622801F5EF1BCC1549A842C5B04CB5D5583005";
+	private const string jar_url = "https://launcher.mojang.com/v1/objects/54622801f5ef1bcc1549a842c5b04cb5d5583005/client.jar";
+	private const string jar_sha1 = "54622801F5EF1BCC1549A842C5B04CB5D5583005";
 
 	// Our file in txt (without .png), where it is in the jar, which 16x16 tile of that image it is
 	// and a plain color for when there is no file. Position on this list = position in Map
@@ -61,8 +61,8 @@ public static class Texture {
 		try {
 			Console.WriteLine("[Texture] Downloading classic textures from Mojang...");
 			using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-			byte[] data = http.GetByteArrayAsync(JAR_URL).GetAwaiter().GetResult();
-			if (Convert.ToHexString(SHA1.HashData(data)) != JAR_SHA1)
+			byte[] data = http.GetByteArrayAsync(jar_url).GetAwaiter().GetResult();
+			if (Convert.ToHexString(SHA1.HashData(data)) != jar_sha1)
 				throw new InvalidDataException("downloaded file is not the one we expected");
 
 			using var jar = new ZipArchive(new MemoryStream(data));

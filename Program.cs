@@ -22,7 +22,7 @@ public static class Program {
 	public static void Main()
 	{
 		Settings.Init();
-		Raylib.InitWindow(1280, 720, Info.NAME);
+		Raylib.InitWindow(1280, 720, Info.Name);
 		// default cuz alot of people still use >1920x1080 displays
 		// including me :-) (ThinkPad x230 btw)
 		Settings.Apply();

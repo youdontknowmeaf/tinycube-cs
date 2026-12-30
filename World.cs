@@ -52,7 +52,7 @@ void main() {
 	// The same things as in Block.All, but indexed by any id so it's fast
 	private static readonly bool[] opaque = new bool[256];
 	private static readonly byte[] top = new byte[256], side = new byte[256], bottom = new byte[256];
-	private static readonly byte water = Texture.Find(Block.All[Block.WATER].Top);
+	private static readonly byte water = Texture.Find(Block.All[Block.Water].Top);
 
 	static Chunk() {
 		foreach (var textures in new[] { top, side, bottom })

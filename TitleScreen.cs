@@ -5,8 +5,8 @@ namespace tinycube;
 
 public class TitleScreen
 {
-	private const int EXIT_CALL = 0;
-	private const int RUN_CALL = 1;
+	private const int exit_call = 0;
+	private const int run_call = 1;
 	
 	private static int Status;
 	
@@ -18,16 +18,16 @@ public class TitleScreen
 			Raylib.BeginDrawing();
 			Raylib.ClearBackground(Color.Gray);
 			Action.ScanKeyQOL();
-			Raylib.DrawText($"{Info.NAME} C#,\n{Info.Version} by {Info.Devs}\n{Info.Link}", 5, 5, Helper.GetFontSize(), Color.Black);
+			Raylib.DrawText($"{Info.Name} C#,\n{Info.Version} by {Info.Devs}\n{Info.Link}", 5, 5, Helper.GetFontSize(), Color.Black);
 			Status = Menu.BootMenuUpdate();
 			Raylib.EndDrawing();
 
-			if (Status == RUN_CALL)
+			if (Status == run_call)
 			{
 				Raylib.DisableCursor();
 				return;
 			}
-			if (Status == EXIT_CALL)
+			if (Status == exit_call)
 			{
 				Helper.should_quit = true;
 				return;

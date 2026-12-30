@@ -6,8 +6,8 @@ namespace tinycube;
 // The goofy Steve that runs around with flailing arms, from the first versions of Minecraft.
 // Moves and animates like the original: 20 ticks a second, all speeds are in blocks per tick.
 public class Mob {
-	private const float TICK = 1.0f / 20;
-	private const float PIXEL = 0.058333334f; // size of one skin pixel in blocks
+	private const float tick_length = 1.0f / 20;
+	private const float Pixel = 0.058333334f; // size of one skin pixel in blocks
 
 	private static readonly List<Mob> All = new();
 	private static readonly Random Random = new();
@@ -52,12 +52,12 @@ public class Mob {
 
 	// He is as big as the player, but Player.Collides wants the eyes and not the feet
 	private static bool Collides(Vector3 feet) {
-		return Player.Collides(feet + new Vector3(0, Info.EYE_HEIGHT, 0));
+		return Player.Collides(feet + new Vector3(0, Info.eye_height, 0));
 	}
 
 	public static void Update() {
 		Unspent += MathF.Min(Raylib.GetFrameTime(), 0.25f);
-		for(; Unspent >= TICK; Unspent -= TICK)
+		for(; Unspent >= tick_length; Unspent -= tick_length)
 			foreach (Mob mob in All) mob.Tick();
 	}
 
@@ -111,8 +111,8 @@ public class Mob {
 		};
 		Matrix4x4 body = Matrix4x4.CreateRotationY(Rot + MathF.PI)
 			* Matrix4x4.CreateTranslation(0, -MathF.Abs(swing) * 5 - 23, 0)
-			* Matrix4x4.CreateScale(PIXEL, -PIXEL, PIXEL)
-			* Matrix4x4.CreateTranslation(Vector3.Lerp(old_pos, Pos, Unspent / TICK));
+			* Matrix4x4.CreateScale(Pixel, -Pixel, Pixel)
+			* Matrix4x4.CreateTranslation(Vector3.Lerp(old_pos, Pos, Unspent / tick_length));
 
 		for(int i = 0; i < Parts.Length; i++) {
 			var (pivot, min, size, u, v) = Parts[i];

@@ -3,10 +3,10 @@ namespace tinycube;
 // All blocks in the game. To add one: add its id, a line in All and (if needed) its texture in Texture.cs.
 public static class Block {
 	// The id is the position in All
-	public const byte GRASS = 0, COBBLESTONE = 1, PLANKS = 2, BRICKS = 3, SNOW = 4;
+	public const byte Grass = 0, Cobblestone = 1, Planks = 2, Bricks = 3, Snow = 4;
 	// The rest of what Java 0.0.14a had
-	public const byte STONE = 5, DIRT = 6, SAPLING = 7, BEDROCK = 8, WATER = 9, LAVA = 10, SAND = 11,
-		GRAVEL = 12, GOLD_ORE = 13, IRON_ORE = 14, COAL_ORE = 15, LOG = 16, LEAVES = 17;
+	public const byte Stone = 5, Dirt = 6, Sapling = 7, Bedrock = 8, Water = 9, Lava = 10, Sand = 11,
+		Gravel = 12, gold_ore = 13, iron_ore = 14, coal_ore = 15, Log = 16, Leaves = 17;
 
 	// Side and Bottom use the Top texture if they are not given
 	public record Kind(string Name, string Top, string? Side = null, string? Bottom = null) {

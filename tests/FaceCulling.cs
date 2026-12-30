@@ -51,24 +51,24 @@ void Clear() {
 
 // See-through blocks: leaves don't hide stone, stone hides leaves, 2 waters hide each other
 Clear();
-WorldManage.WorldData[5, 5, 5] = Block.STONE;
-WorldManage.WorldData[6, 5, 5] = Block.LEAVES;
+WorldManage.WorldData[5, 5, 5] = Block.Stone;
+WorldManage.WorldData[6, 5, 5] = Block.Leaves;
 Check("stone next to leaves", 11, 11);
 Clear();
-WorldManage.WorldData[5, 5, 5] = WorldManage.WorldData[6, 5, 5] = Block.WATER;
+WorldManage.WorldData[5, 5, 5] = WorldManage.WorldData[6, 5, 5] = Block.Water;
 Check("2 waters", 10, 6);
 
 // Falling: sand and gravel on it land in order, stone above stays
 Clear();
-WorldManage.WorldData[5, 0, 5] = Block.STONE;
-WorldManage.WorldData[5, 1, 5] = Block.WATER;
-WorldManage.WorldData[5, 8, 5] = Block.SAND;
-WorldManage.WorldData[5, 9, 5] = Block.GRAVEL;
-WorldManage.WorldData[5, 10, 5] = Block.STONE;
+WorldManage.WorldData[5, 0, 5] = Block.Stone;
+WorldManage.WorldData[5, 1, 5] = Block.Water;
+WorldManage.WorldData[5, 8, 5] = Block.Sand;
+WorldManage.WorldData[5, 9, 5] = Block.Gravel;
+WorldManage.WorldData[5, 10, 5] = Block.Stone;
 WorldManage.Fall(5, 7, 5); // like after digging a hole under them
-if (WorldManage.WorldData[5, 1, 5] != Block.SAND || WorldManage.WorldData[5, 2, 5] != Block.GRAVEL
+if (WorldManage.WorldData[5, 1, 5] != Block.Sand || WorldManage.WorldData[5, 2, 5] != Block.Gravel
 	|| WorldManage.WorldData[5, 8, 5] != WorldManage.AIR || WorldManage.WorldData[5, 9, 5] != WorldManage.AIR
-	|| WorldManage.WorldData[5, 10, 5] != Block.STONE) throw new Exception("falling is broken");
+	|| WorldManage.WorldData[5, 10, 5] != Block.Stone) throw new Exception("falling is broken");
 Console.WriteLine("OK falling");
 
 // Random mess, compared with counting faces one by one
@@ -91,7 +91,7 @@ Console.WriteLine("OK random world");
 WorldGen.Generate();
 for(int x = 0; x < WorldManage.SIZE; x++)
 for(int z = 0; z < WorldManage.SIZE; z++) {
-	if (WorldManage.WorldData[x, 0, z] != Block.BEDROCK) throw new Exception($"no bedrock at {x}, {z}");
+	if (WorldManage.WorldData[x, 0, z] != Block.Bedrock) throw new Exception($"no bedrock at {x}, {z}");
 	for(int y = 0; y < WorldManage.HEIGHT; y++)
 		if (WorldManage.WorldData[x, y, z] != WorldManage.AIR && WorldManage.GetBlock(x, y, z) == null)
 			throw new Exception($"unknown block at {x}, {y}, {z}");
@@ -100,14 +100,14 @@ Console.WriteLine("OK world gen");
 
 // Inventory: counts only in survival, never below 0
 Settings.Gamemode = true;
-Player.CountBlock(Block.COBBLESTONE, 1);
-if (Player.Inventory[Block.COBBLESTONE] != 0) throw new Exception("creative should not count blocks");
+Player.CountBlock(Block.Cobblestone, 1);
+if (Player.Inventory[Block.Cobblestone] != 0) throw new Exception("creative should not count blocks");
 Settings.Gamemode = false;
-Player.CountBlock(Block.COBBLESTONE, 1);
-if (Player.Inventory[Block.COBBLESTONE] != 1) throw new Exception("broken block was not counted");
-Player.CountBlock(Block.COBBLESTONE, -1);
-Player.CountBlock(Block.COBBLESTONE, -1);
-if (Player.Inventory[Block.COBBLESTONE] != 0) throw new Exception("inventory went below 0");
+Player.CountBlock(Block.Cobblestone, 1);
+if (Player.Inventory[Block.Cobblestone] != 1) throw new Exception("broken block was not counted");
+Player.CountBlock(Block.Cobblestone, -1);
+Player.CountBlock(Block.Cobblestone, -1);
+if (Player.Inventory[Block.Cobblestone] != 0) throw new Exception("inventory went below 0");
 Console.WriteLine("OK inventory");
 
 // Mobs: run around without ending up inside of blocks or below the world
@@ -118,7 +118,7 @@ for(int i = 0; i < 20; i++) {
 	for(int tick = 0; tick < 2000; tick++) {
 		mob.Tick();
 		moved = MathF.Max(moved, Vector3.Distance(start, mob.Pos));
-		if (Player.Collides(mob.Pos + new Vector3(0, Info.EYE_HEIGHT, 0)) || mob.Pos.Y < -20)
+		if (Player.Collides(mob.Pos + new Vector3(0, Info.eye_height, 0)) || mob.Pos.Y < -20)
 			throw new Exception($"mob is stuck at {mob.Pos}");
 	}
 	if (moved < 1) throw new Exception("mob doesn't move");
