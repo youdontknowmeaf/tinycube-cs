@@ -18,9 +18,6 @@ private static float cspeed = 2.0f; // up/down
 private static float walkspeed = 5.4f;
 private static float sensitivity = 0.17f; // degrees per pixel
 
-public static bool cheats = false;
-
-public static bool gamemode = true;
 
 // How many of each block the player has, the index is the block's id: Inventory[Block.COBBLESTONE]
 public static int[] Inventory = new int[Block.All.Length];
@@ -54,7 +51,7 @@ private static float raystep = 0.2f;
 
 	// +1 when a block was broken, -1 when placed. Only survival counts and it never goes below 0
 	public static void CountBlock(int id, int change) {
-		if (!gamemode) Inventory[id] = Math.Max(0, Inventory[id] + change);
+		if (!Settings.Gamemode) Inventory[id] = Math.Max(0, Inventory[id] + change);
 	}
 
 	private static int Cell(float f) {
@@ -124,13 +121,13 @@ private static float raystep = 0.2f;
 		MouseDelta = Raylib.GetMouseDelta();
 		Actions.ScanKeysBlock();
 		float dt = MathF.Min(Raylib.GetFrameTime(), 0.05f);
-		Vector3 move = Actions.ScanKeysMove() * new Vector3(walkspeed, walkspeed, gamemode ? cspeed : 0.0f) * dt;
+		Vector3 move = Actions.ScanKeysMove() * new Vector3(walkspeed, walkspeed, Settings.Gamemode ? cspeed : 0.0f) * dt;
 		Vector3 look = new Vector3(MouseDelta * sensitivity, 0.0f); // Z is the tilt, always 0
-		if (gamemode) vely = 0.0f;
+		if (Settings.Gamemode) vely = 0.0f;
 		else Unstuck();
 		Vector3 oldpos = Camera.Position;
 		Raylib.UpdateCameraPro(ref Camera, move, look, 0.0f);
-		if (!gamemode) Walk(oldpos, Camera.Position, dt);
+		if (!Settings.Gamemode) Walk(oldpos, Camera.Position, dt);
 
 		Raylib.SetMousePosition(Raylib.GetScreenWidth()/2, Raylib.GetScreenHeight()/2);
 
@@ -168,7 +165,7 @@ private static float raystep = 0.2f;
 
 		if (hit) {
 			// Don't let the player wall himself in, y -1 is outside of the world so nothing gets placed
-			if (!gamemode && StandsIn(placeX, placeY, placeZ)) placeY = -1;
+			if (!Settings.Gamemode && StandsIn(placeX, placeY, placeZ)) placeY = -1;
 			Actions.ScanActions(hitX, hitY, hitZ, placeX, placeY, placeZ);
 		}
 

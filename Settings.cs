@@ -9,6 +9,8 @@ public static class Settings
     public static bool fullscreen { get; set; } = false;
     public static int FPS { get; set; } = 1024;
     public static bool fps_limit { get; set; } = true;
+    public static bool Gamemode { get; set; } = true; // true = creative, false = survival
+    public static bool Cheats { get; set; } = false; // not saved
     
     public static float tmp_FOV { get; set; } = 45.0f;
     
@@ -44,7 +46,7 @@ public static class Settings
             fullscreen = data.Fullscreen;
             FPS = Math.Clamp(data.FPS, 1, 1024);
             fps_limit = data.FpsLimit;
-            Player.gamemode = data.Creative;
+            Gamemode = data.Creative;
             tmp_FOV = Math.Clamp(data.tmp_FOV, 1.0f, 110.0f);
             Player.FOV = tmp_FOV;
             Player.Camera.FovY = tmp_FOV;
@@ -60,7 +62,7 @@ public static class Settings
         string path = GetSettingsPath();
         try
         {
-            var data = new SettingsData(vsync, fullscreen, FPS, tmp_FOV, fps_limit, Player.gamemode);
+            var data = new SettingsData(vsync, fullscreen, FPS, tmp_FOV, fps_limit, Gamemode);
             string json = JsonSerializer.Serialize(data, JsonOptions);
             File.WriteAllText(path, json);
         }

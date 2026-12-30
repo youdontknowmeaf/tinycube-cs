@@ -65,9 +65,9 @@ public static class Menu {
 			ImGui.Text("Field of view");
 			ImGui.SliderFloat("FOV", ref tmp_fov, 1.0f, 110.0f, funfov(tmp_fov));
 			ImGui.Text("Gamemode");
-			if(ImGui.RadioButton("Creative", Player.gamemode)) Player.gamemode = true;
+			if(ImGui.RadioButton("Creative", Settings.Gamemode)) Settings.Gamemode = true;
 			ImGui.SameLine();
-			if(ImGui.RadioButton("Survival", !Player.gamemode)) Player.gamemode = false;
+			if(ImGui.RadioButton("Survival", !Settings.Gamemode)) Settings.Gamemode = false;
 			ImGui.Separator();
 			ImGui.Text("Application");
 			ImGui.Separator();
@@ -123,9 +123,9 @@ public static class Menu {
 			ImGui.Text($"Version: {Info.Version}");
 			ImGui.Separator();
 			ImGui.Text("Game:");
-			if(ImGui.RadioButton("Creative", Player.gamemode)) Player.gamemode = true;
+			if(ImGui.RadioButton("Creative", Settings.Gamemode)) Settings.Gamemode = true;
 			ImGui.SameLine();
-			if(ImGui.RadioButton("Survival", !Player.gamemode)) Player.gamemode = false;
+			if(ImGui.RadioButton("Survival", !Settings.Gamemode)) Settings.Gamemode = false;
 			ImGui.Text("World settings:");
 			if(ImGui.RadioButton("Superflat world", world.Superflat)) world.Superflat = true;
 			if(ImGui.RadioButton("Classic world", !world.Superflat)) world.Superflat = false;
@@ -176,7 +176,7 @@ public static class Menu {
 				if (ImGui.Button("Reset"))
 				{
 					WorldProperties.Current = new WorldProperties();
-					Player.gamemode = true;
+					Settings.Gamemode = true;
 				}
 				ImGui.SameLine();
 				if (ImGui.Button("Exit"))

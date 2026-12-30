@@ -7,8 +7,8 @@ public static class Actions {
 
 	private static bool EligibleForPlaceBlock()
 	{
-		if (Player.cheats || Player.gamemode) return true;
-		if (!Player.gamemode && Player.Inventory[Texture.CurrentBlock] != 0) return true;
+		if (Settings.Cheats || Settings.Gamemode) return true;
+		if (!Settings.Gamemode && Player.Inventory[Texture.CurrentBlock] != 0) return true;
 		return false;
 	}
 	
@@ -51,7 +51,7 @@ public static bool ScanKeyJump() {
 
 public static bool ScanKeyMenu()
 {
-	if (Raylib.IsKeyPressed(KeyboardKey.F3)) Player.cheats = !Player.cheats;
+	if (Raylib.IsKeyPressed(KeyboardKey.F3)) Settings.Cheats = !Settings.Cheats;
 	
 	if (Raylib.IsKeyPressed(KeyboardKey.O)) {
 		bool next = !Menu.generalmenu;

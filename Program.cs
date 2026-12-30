@@ -62,7 +62,7 @@ public static class Program {
 
 			if (Menu.generalmenu)
 			{
-				if (Player.gamemode || Player.cheats) Menu.GeneralMenuUpdate();
+				if (Settings.Gamemode || Settings.Cheats) Menu.GeneralMenuUpdate();
 				else Menu.SurvivalMenuUpdate();
 			}
 
@@ -70,8 +70,8 @@ public static class Program {
 
 			Raylib.DrawText($"Current block: {Texture.atlas[Texture.CurrentBlock]}\nFPS: {Raylib.GetFPS()}\n" +
 			                $"Menus: 'O' - blocks select, 'P' - Settings\n" +
-			                $"Gamemode: {(Player.gamemode ? "Creative" : "Survival")}\n" +
-			                $"{(Player.cheats ? "Cheats activated\n" : "")}",
+			                $"Gamemode: {(Settings.Gamemode ? "Creative" : "Survival")}\n" +
+			                $"{(Settings.Cheats ? "Cheats activated\n" : "")}",
 				10, 10, 
 				(int)(Math.Min(Raylib.GetScreenWidth(), Raylib.GetScreenHeight()) * 0.03f),
 				Color.Black);
