@@ -7,3 +7,4 @@ InventoryTest.Run();
 MobTest.Run();
 LolcatTest.Run();
 SettingsTest.Run();
+AudioTest.Run();
