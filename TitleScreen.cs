@@ -5,7 +5,6 @@ Desc:
 Boot/Title screen with initial world settings.
 */
 
-using System.Reflection.Metadata.Ecma335;
 using Raylib_cs;
 
 namespace tinycube;
