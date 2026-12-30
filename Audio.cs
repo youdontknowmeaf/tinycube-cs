@@ -1,3 +1,9 @@
+/*
+Owner: Hekate_
+Written by: Hekate_
+Desc:
+Initialize and play audio files
+ */
 using Raylib_cs;
 using System.Security.Cryptography;
 
@@ -17,6 +23,7 @@ public class Audio
         ("place_block.ogg", "363545a76277e5e47538b2dd3a0d6aa4f7a87d34"), // dig/stone4.ogg
     };
     
+    // This function is AI slop but I checked it personally
     private static void DownloadMissing() {
         var missing = Classic.Where(s => !File.Exists($"sfx/{s.name}")).ToList();
         if (missing.Count == 0) return;

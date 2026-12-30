@@ -19,12 +19,14 @@ public static class Action {
 	}
 	
 public static void ScanActions(int hit_x, int hit_y, int hit_z, int place_x, int place_y, int place_z) {
-	if (Raylib.IsMouseButtonPressed(MouseButton.Left) && WorldManage.WorldData[hit_x, hit_y, hit_z] != Block.Bedrock) {
+	if (Raylib.IsMouseButtonPressed(Bindings.break_block)
+	    && WorldManage.WorldData[hit_x, hit_y, hit_z] != Block.Bedrock) {
 		Player.CountBlock(WorldManage.WorldData[hit_x, hit_y, hit_z], 1);
 		WorldManage.SetBlock(hit_x, hit_y, hit_z, WorldManage.Air);
 		Audio.PlaySfx(Audio.hit_block);
 	}
-	if (Raylib.IsMouseButtonPressed(MouseButton.Right) && WorldManage.InWorld(place_x, place_y, place_z) && EligibleForPlaceBlock()) {
+	if (Raylib.IsMouseButtonPressed(Bindings.place_block)
+	    && WorldManage.InWorld(place_x, place_y, place_z) && EligibleForPlaceBlock()) {
 		Player.CountBlock(Texture.current_block, -1);
 		WorldManage.SetBlock(place_x, place_y, place_z, Texture.current_block);
 		Audio.PlaySfx(Audio.place_block);
@@ -48,20 +50,20 @@ private static int Axis(KeyboardKey plus, KeyboardKey minus) {
 // X - forward, Y - right, Z - up (only used when flying)
 public static Vector3 ScanKeysMove() {
 	return new Vector3(
-		Axis(KeyboardKey.W, KeyboardKey.S),
-		Axis(KeyboardKey.D, KeyboardKey.A),
-		Axis(KeyboardKey.Space, KeyboardKey.LeftShift));
+		Axis(Bindings.go_forward, Bindings.go_backward),
+		Axis(Bindings.go_right, Bindings.go_left),
+		Axis(Bindings.go_up, Bindings.go_down));
 }
 
 public static bool ScanKeyJump() {
-	return Raylib.IsKeyDown(KeyboardKey.Space);
+	return Raylib.IsKeyDown(Bindings.jump);
 }
 
 public static bool ScanKeyMenu()
 {
-	if (Raylib.IsKeyPressed(KeyboardKey.F3)) Settings.Cheats = !Settings.Cheats;
+	if (Raylib.IsKeyPressed(Bindings.cheat_key)) Settings.Cheats = !Settings.Cheats;
 	
-	if (Raylib.IsKeyPressed(KeyboardKey.O)) {
+	if (Raylib.IsKeyPressed(Bindings.blocks_menu)) {
 		bool next = !Menu.general_menu;
 		if (next) {
 			Menu.settings_menu = false;
@@ -75,7 +77,7 @@ public static bool ScanKeyMenu()
 }
 
 public static void ScanKeyQOL() {
-	if(Raylib.IsKeyPressed(KeyboardKey.F11)) {
+	if(Raylib.IsKeyPressed(Bindings.fullscreen)) {
 		Settings.Fullscreen = !Settings.Fullscreen;
 		Settings.Apply();
 	}
@@ -83,7 +85,7 @@ public static void ScanKeyQOL() {
 
 public static bool ScanKeySettings()
 {
-	if (Raylib.IsKeyPressed(KeyboardKey.P))
+	if (Raylib.IsKeyPressed(Bindings.settings_menu))
 	{
 		bool next = !Menu.settings_menu;
 		if (next)
