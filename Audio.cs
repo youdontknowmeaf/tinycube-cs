@@ -8,17 +8,17 @@ public static class Audio {
 	private static Sound break_sound, place_sound;
 
 	// Straight from Mojang's server like the textures, so we don't have to bundle their sounds.
-	// Our file in snd (without .ogg) and its SHA1, which is also its address on the server
+	// Our file in sfx (without .ogg) and its SHA1, which is also its address on the server
 	private static readonly (string name, string sha1)[] Classic = {
 		("block_break", "9c92f697142ae320584bf64c0d54381d59703528"), // dig/stone2.ogg
 		("block_place", "363545a76277e5e47538b2dd3a0d6aa4f7a87d34"), // dig/stone4.ogg
 	};
 
 	private static string PathOf(string name) {
-		return Path.Combine(AppContext.BaseDirectory, "snd", $"{name}.ogg");
+		return Path.Combine(AppContext.BaseDirectory, "sfx", $"{name}.ogg");
 	}
 
-	// Gets sounds that are missing from snd, never touches the ones that are already there
+	// Gets sounds that are missing from sfx, never touches the ones that are already there
 	public static void DownloadMissing() {
 		var missing = Classic.Where(s => !File.Exists(PathOf(s.name))).ToList();
 		if (missing.Count == 0) return;
