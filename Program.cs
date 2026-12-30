@@ -73,7 +73,7 @@ public static class Program {
 			                $"Gamemode: {(Settings.Gamemode ? "Creative" : "Survival")}\n" +
 			                $"{(Settings.Cheats ? "Cheats activated\n" : "")}",
 				10, 10, 
-				(int)(Math.Min(Raylib.GetScreenWidth(), Raylib.GetScreenHeight()) * 0.03f),
+				Helper.GetFontSize(),
 				Color.Black);
 			Raylib.EndDrawing();
 		}
