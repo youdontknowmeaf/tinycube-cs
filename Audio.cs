@@ -8,14 +8,14 @@ public static class Audio {
 	private static Sound break_sound, place_sound;
 
 	// Straight from Mojang's server like the textures, so we don't have to bundle their sounds.
-	// Our file in sfx (without .ogg) and its SHA1, which is also its address on the server
+	// Our file in sfx (without .wav) and the SHA1 of the original .ogg, which is also its address on the server
 	private static readonly (string name, string sha1)[] Classic = {
-		("block_break", "9c92f697142ae320584bf64c0d54381d59703528"), // dig/stone2.ogg
-		("block_place", "363545a76277e5e47538b2dd3a0d6aa4f7a87d34"), // dig/stone4.ogg
+		("break", "9c92f697142ae320584bf64c0d54381d59703528"), // dig/stone2.ogg
+		("place", "363545a76277e5e47538b2dd3a0d6aa4f7a87d34"), // dig/stone4.ogg
 	};
 
 	private static string PathOf(string name) {
-		return Path.Combine(AppContext.BaseDirectory, "sfx", $"{name}.ogg");
+		return Path.Combine(AppContext.BaseDirectory, "sfx", $"{name}.wav");
 	}
 
 	// Gets sounds that are missing from sfx, never touches the ones that are already there
@@ -30,7 +30,10 @@ public static class Audio {
 				if (!Convert.ToHexString(SHA1.HashData(data)).Equals(sha1, StringComparison.OrdinalIgnoreCase))
 					throw new InvalidDataException("downloaded file is not the one we expected");
 				Directory.CreateDirectory(Path.GetDirectoryName(PathOf(name))!);
-				File.WriteAllBytes(PathOf(name), data);
+				Wave wave = Raylib.LoadWaveFromMemory(".ogg", data);
+				bool saved = Raylib.ExportWave(wave, PathOf(name));
+				Raylib.UnloadWave(wave);
+				if (!saved) throw new IOException($"could not save {PathOf(name)}");
 			}
 		}
 		catch (Exception ex) { // no internet etc. The game is just silent, will try again on next start
@@ -42,8 +45,8 @@ public static class Audio {
 		DownloadMissing();
 		Raylib.InitAudioDevice();
 		if (!Raylib.IsAudioDeviceReady()) return; // no speakers, playing does nothing then
-		break_sound = Raylib.LoadSound(PathOf("block_break"));
-		place_sound = Raylib.LoadSound(PathOf("block_place"));
+		break_sound = Raylib.LoadSound(PathOf("break"));
+		place_sound = Raylib.LoadSound(PathOf("place"));
 	}
 
 	public static void PlayBreak() {
