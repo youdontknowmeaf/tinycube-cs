@@ -115,7 +115,7 @@ public static class Menu {
 			} } ImGui.End();
 		rlImGui.End();
 	}
-
+	
 	private static bool show_advanced = false;
 
 	public static int BootMenuUpdate()

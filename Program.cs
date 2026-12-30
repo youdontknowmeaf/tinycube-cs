@@ -75,7 +75,7 @@ public static class Program {
 
 			if (Menu.settings_menu) Menu.SettingsMenuUpdate();
 
-			Raylib.DrawText($"Current block: {Texture.Atlas[Texture.current_block]}\nFPS: {Raylib.GetFPS()}\n" +
+			Raylib.DrawText($"Current block: {Texture.Atlas[Texture.current_block]}\nFPS: {Raylib.GetFPS()}{(Settings.Vsync ? " VSync ON" : Settings.FPS)}\n" +
 			                $"Menus: 'O' - blocks select, 'P' - Settings\n" +
 			                $"Gamemode: {(Settings.Gamemode ? "Creative" : "Survival")}\n" +
 			                $"{(Settings.Cheats ? "Cheats activated\n" : "")}",
