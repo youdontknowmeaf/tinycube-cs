@@ -2,7 +2,7 @@
 Owner: Hekate_
 Written by: Hekate_ (98%)
 Desc:
-ImGui graphical menus, functions
+ImGui graphical menus, functions, etc.
 */
 
 using Raylib_cs;
@@ -53,11 +53,23 @@ public static class Menu {
 	private static string FunFov(float f)
 	{
 		if (f < 25)
-			return "Partial blindness";
+			return $"{(Lolcat.GHikwh782hh ? "You disgust me" : "Partial blindness")}";
 		if (f < 105)
 			return f.ToString();
 		else
 			return "Quake pro";
+	}
+
+	public static void OverlayUpdate()
+	{
+		Raylib.DrawText($"Current block: {Texture.Atlas[Texture.current_block]}\n" +
+		                $"FPS: {Raylib.GetFPS()} {(Settings.Vsync ? "/ VSync ON" : $"/ {(!Settings.fps_limit ? "Unlimited" : Settings.FPS)}")}\n" +
+		                $"Menus: 'O' - blocks select, 'P' - Settings\n" +
+		                $"Gamemode: {(Settings.Gamemode ? "Creative" : "Survival")}\n" +
+		                $"{(Settings.Cheats ? "Cheats activated\n" : "")}",
+			10, 10, 
+			Helper.GetFontSize(),
+			Color.Black);
 	}
 	
 	public static void SettingsMenuUpdate()
@@ -115,7 +127,7 @@ public static class Menu {
 			} } ImGui.End();
 		rlImGui.End();
 	}
-
+	
 	private static bool show_advanced = false;
 
 	public static int BootMenuUpdate()

@@ -1,66 +1,126 @@
+/*
+Owner: Hekate_
+Written by: Hekate_
+Desc:
+Initialize and play audio files
+ */
 using Raylib_cs;
 using System.Security.Cryptography;
 
 namespace tinycube;
 
-// Sounds of the game. WorldManage plays them when a block changes.
-public static class Audio {
-	private static Sound break_sound, place_sound;
+public class Audio
+{
+    // My old textures approach for now
+    public static Sound[] Sfx = new Sound[3];
+    public static Music[] Playlist = Array.Empty<Music>(); // every file in the music folder
 
-	// Straight from Mojang's server like the textures, so we don't have to bundle their sounds.
-	// Our file in sfx (without .wav) and the SHA1 of the original .ogg, which is also its address on the server
-	private static readonly (string name, string sha1)[] Classic = {
-		("break", "9c92f697142ae320584bf64c0d54381d59703528"), // dig/stone2.ogg
-		("place", "363545a76277e5e47538b2dd3a0d6aa4f7a87d34"), // dig/stone4.ogg
-	};
+    public static float Volume = 0.4f;
+    
+    // Constants lol
+    public static int hit_block = 0;
+    public static int place_block = 1;
 
-	private static string PathOf(string name) {
-		return Path.Combine(AppContext.BaseDirectory, "sfx", $"{name}.wav");
-	}
+    // Key and Oxygene from C418 are the best fucking tracks from Vol. Alpha ngl
+    
+    private static readonly (string name, string sha1)[] Classic = {
+        ("break_block.ogg", "9c92f697142ae320584bf64c0d54381d59703528"), // dig/stone2.ogg
+        ("place_block.ogg", "363545a76277e5e47538b2dd3a0d6aa4f7a87d34"), // dig/stone4.ogg
+    };
+    
+    private static readonly (string name, string sha1)[] Music =
+    {
+        ("key.ogg", "cc1a80b6becfc6d6489c069f053d0a8adc71c339"), // music/nuance1.ogg
+        ("oxygene.ogg", "78152dc42b036e0de7616e6e669ce5a81d17f82a"), // music/nuance2.ogg
+    };
+    
+    // This function is AI slop but I checked it personally
+    private static void DownloadMissing(string folder, (string name, string sha1)[] files) {
+        var missing = files.Where(s => !File.Exists($"{folder}/{s.name}")).ToList();
+        if (missing.Count == 0) return;
+        try {
+            Console.WriteLine($"[Audio] Downloading classic {folder} from Mojang...");
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+            foreach (var (name, sha1) in missing) {
+                byte[] data = http.GetByteArrayAsync($"https://resources.download.minecraft.net/{sha1[..2]}/{sha1}").GetAwaiter().GetResult();
+                if (!Convert.ToHexString(SHA1.HashData(data)).Equals(sha1, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("downloaded file is not the one we expected");
+                Directory.CreateDirectory(folder);
+                File.WriteAllBytes($"{folder}/{name}", data);
+            }
+        }
+        catch (Exception ex) { // no internet etc. The game is just silent, will try again on next start
+            Console.Error.WriteLine($"[Audio] Failed to download {folder}: {ex.Message}");
+        }
+    }
 
-	// Gets sounds that are missing from sfx, never touches the ones that are already there
-	public static void DownloadMissing() {
-		var missing = Classic.Where(s => !File.Exists(PathOf(s.name))).ToList();
-		if (missing.Count == 0) return;
-		try {
-			Console.WriteLine("[Audio] Downloading classic sounds from Mojang...");
-			using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-			foreach (var (name, sha1) in missing) {
-				byte[] data = http.GetByteArrayAsync($"https://resources.download.minecraft.net/{sha1[..2]}/{sha1}").GetAwaiter().GetResult();
-				if (!Convert.ToHexString(SHA1.HashData(data)).Equals(sha1, StringComparison.OrdinalIgnoreCase))
-					throw new InvalidDataException("downloaded file is not the one we expected");
-				Directory.CreateDirectory(Path.GetDirectoryName(PathOf(name))!);
-				Wave wave = Raylib.LoadWaveFromMemory(".ogg", data);
-				bool saved = Raylib.ExportWave(wave, PathOf(name));
-				Raylib.UnloadWave(wave);
-				if (!saved) throw new IOException($"could not save {PathOf(name)}");
-			}
-		}
-		catch (Exception ex) { // no internet etc. The game is just silent, will try again on next start
-			Console.Error.WriteLine($"[Audio] Failed to download sounds: {ex.Message}");
-		}
-	}
+    public static void Init()
+    {
+        DownloadMissing("sfx", Classic);
+        DownloadMissing("music", Music);
+        
+        Raylib.InitAudioDevice();
+        
+        Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+        Sfx[hit_block] = Raylib.LoadSound("sfx/break_block.ogg");
+        Sfx[place_block] = Raylib.LoadSound("sfx/place_block.ogg");
+        
+        LoadPlaylist();
+    }
 
-	public static void Init() {
-		DownloadMissing();
-		Raylib.InitAudioDevice();
-		if (!Raylib.IsAudioDeviceReady()) return; // no speakers, playing does nothing then
-		break_sound = Raylib.LoadSound(PathOf("break"));
-		place_sound = Raylib.LoadSound(PathOf("place"));
-	}
+    // Everything in the music folder that raylib can play, sorted by name
+    private static void LoadPlaylist()
+    {
+        if (!Raylib.IsAudioDeviceReady() || !Directory.Exists("music")) return;
+        
+        Playlist = Directory.GetFiles("music").Order().Select(Raylib.LoadMusicStream).Where(t => Raylib.IsMusicValid(t)).ToArray();
+        for (int i = 0; i < Playlist.Length; i++)
+            Playlist[i].Looping = false; // not in a foreach, that would only change a copy
+        UpdateSound();
+    }
 
-	public static void PlayBreak() {
-		Raylib.PlaySound(break_sound);
-	}
+    public static void PlaySfx(int s)
+    {
+        Raylib.PlaySound(Sfx[s]);
+    }
 
-	public static void PlayPlace() {
-		Raylib.PlaySound(place_sound);
-	}
+    public static void UpdateSound()
+    {
+        foreach (Music track in Playlist)
+        {
+            Music t = track;
+            Raylib.SetMusicVolume(t, Volume);
+        }
+    }
+    
+    private static int playlist_index = -1; // nothing played yet
 
-	public static void Uninit() {
-		if (!Raylib.IsAudioDeviceReady()) return; // also when you exit from the title screen
-		Raylib.UnloadSound(break_sound);
-		Raylib.UnloadSound(place_sound);
-		Raylib.CloseAudioDevice();
-	}
+    // Call it every frame. Starts the first track, then the next one when a track ends
+    public static void PlayPlaylist()
+    {
+        if (Playlist.Length == 0) return;
+        
+        if (playlist_index < 0 || !Raylib.IsMusicStreamPlaying(Playlist[playlist_index]))
+        {
+            playlist_index = (playlist_index + 1) % Playlist.Length;
+            Raylib.PlayMusicStream(Playlist[playlist_index]);
+        }
+        Raylib.UpdateMusicStream(Playlist[playlist_index]);
+    }
+
+    
+    public static void Uninit()
+    {
+        if (!Raylib.IsAudioDeviceReady()) return;
+        
+        if (Sfx == null) return;
+        
+        for (int i = 0; i < Sfx.Length; i++)
+            Raylib.UnloadSound(Sfx[i]);
+        
+        for (int i = 0; i < Playlist.Length; i++)
+            Raylib.UnloadMusicStream(Playlist[i]);
+        
+        Raylib.CloseAudioDevice();
+    }
 }
