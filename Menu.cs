@@ -53,7 +53,7 @@ public static class Menu {
 	private static string FunFov(float f)
 	{
 		if (f < 25)
-			return "Partial blindness";
+			return $"{(Lolcat.GHikwh782hh ? "You disgust me" : "Partial blindness")}";
 		if (f < 105)
 			return f.ToString();
 		else
@@ -62,7 +62,8 @@ public static class Menu {
 
 	public static void OverlayUpdate()
 	{
-		Raylib.DrawText($"Current block: {Texture.Atlas[Texture.current_block]}\nFPS: {Raylib.GetFPS()}{(Settings.Vsync ? " VSync ON" : Settings.FPS)}\n" +
+		Raylib.DrawText($"Current block: {Texture.Atlas[Texture.current_block]}\n" +
+		                $"FPS: {Raylib.GetFPS()} {(Settings.Vsync ? "/ VSync ON" : $"/ {(!Settings.fps_limit ? "Unlimited" : Settings.FPS)}")}\n" +
 		                $"Menus: 'O' - blocks select, 'P' - Settings\n" +
 		                $"Gamemode: {(Settings.Gamemode ? "Creative" : "Survival")}\n" +
 		                $"{(Settings.Cheats ? "Cheats activated\n" : "")}",
