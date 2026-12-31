@@ -30,14 +30,9 @@ public class Audio
 
     private static readonly (string name, string sha1)[] Music =
     {
-<<<<<<< HEAD
         ("key.ogg", "cc1a80b6becfc6d6489c069f053d0a8adc71c339"), // music/nuance1.ogg
         ("oxygene.ogg", "78152dc42b036e0de7616e6e669ce5a81d17f82a"), // music/nuance2.ogg
-=======
-        ("key.whatevertheextensionis", "sha"),
-        ("oxygene.whatevertheextensionis", "sha"),
->>>>>>> 7e45df4 (Added vol controls)
-    };
+};
     
     // This function is AI slop but I checked it personally
     private static void DownloadMissing(string folder, (string name, string sha1)[] files) {
