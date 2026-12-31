@@ -32,21 +32,23 @@ public class Mob {
 		return Random.NextSingle();
 	}
 
-	public Mob() {
-		Spawn();
+	public Mob(int? x = null, int? y = null, int? z = null) {
+		Spawn(x, y, z);
 	}
 
 	// Adds one Steve to the world, call it again for more of them
-	public static void InitMob() {
-		var mob = new Mob();
+	public static void InitMob(int? X = null, int? Y = null, int? Z = null) {
+		var mob = new Mob(X, Y, Z);
 		All.Add(mob);
 		Console.WriteLine($"Initialised {(Lolcat.GHikwh782hh ? "retarded Steve" : "mob object")} at {mob.Pos.X:0}, {mob.Pos.Y:0}, {mob.Pos.Z:0}");
 	}
 
-	// Near the middle of the world, that's where the player starts
-	private void Spawn() {
-		int x = WorldManage.Size / 2 + Random.Next(-5, 6), z = WorldManage.Size / 2 + Random.Next(-5, 6);
-		Pos = old_pos = new Vector3(x + 0.5f, WorldManage.GroundHeight(x, z) + 0.001f, z + 0.5f);
+	// Near the middle of the world by default, that's where the player starts
+	private void Spawn(int? x = null, int? y = null, int? z = null) {
+		int sx = x ?? WorldManage.Size / 2 + Random.Next(-5, 6);
+		int sz = z ?? WorldManage.Size / 2 + Random.Next(-5, 6);
+		int sy = y ?? WorldManage.GroundHeight(sx, sz);
+		Pos = old_pos = new Vector3(sx + 0.5f, sy + 0.001f, sz + 0.5f);
 		Speed = Vector3.Zero;
 	}
 

@@ -23,7 +23,7 @@ public class TitleScreen
 		{
 			Raylib.BeginDrawing();
 			Raylib.ClearBackground(Color.Gray);
-			Action.ScanKeyQOL();
+			Action.ScanEssentials();
 			Raylib.DrawText($"{Info.Name} C#,\n{Info.Version} by {Info.Devs}\n{Info.Link}", 5, 5, Helper.GetFontSize(), Color.Black);
 			Status = Menu.BootMenuUpdate();
 			Raylib.EndDrawing();

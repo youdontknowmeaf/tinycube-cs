@@ -64,7 +64,7 @@ public static bool ScanKeyMenu()
 	if (Raylib.IsKeyPressed(Bindings.cheat_key)) Settings.Cheats = !Settings.Cheats;
 	
 	if (Raylib.IsKeyPressed(Bindings.blocks_menu)) {
-		bool next = !Menu.general_menu;
+		bool next = !Menu.inventory_menu;
 		if (next) {
 			Menu.settings_menu = false;
 			Raylib.EnableCursor();
@@ -73,14 +73,16 @@ public static bool ScanKeyMenu()
 		}
 		return next;
 	}
-	return Menu.general_menu;
+	return Menu.inventory_menu;
 }
 
-public static void ScanKeyQOL() {
+public static void ScanEssentials() {
 	if(Raylib.IsKeyPressed(Bindings.fullscreen)) {
 		Settings.Fullscreen = !Settings.Fullscreen;
 		Settings.Apply();
 	}
+	if(Raylib.IsKeyPressed(Bindings.summon_mob))
+		Mob.InitMob((int)Player.Camera.Position.X, (int)Player.Camera.Position.Y, (int)Player.Camera.Position.Z);
 }
 
 public static bool ScanKeySettings()
@@ -90,7 +92,7 @@ public static bool ScanKeySettings()
 		bool next = !Menu.settings_menu;
 		if (next)
 		{
-			Menu.general_menu = false;
+			Menu.inventory_menu = false;
 			Raylib.EnableCursor();
 		}
 		else

@@ -13,6 +13,16 @@ public class Chunk {
 	private readonly int startx, startz;
 	private readonly Dictionary<int, Mesh> meshes = new();
 	private static Material material;
+	private static int variation_location;
+
+	// The same blocks as in Minecraft. 1 - top and bottom turned in 4 ways, 2 - mirrored, top and bottom also upside down
+	private static readonly Dictionary<int, int> Variation = new() {
+		[Texture.Find("grass")] = 1,
+		[Texture.Find("dirt")] = 1,
+		[Texture.Find("sand")] = 1,
+		[Texture.Find("stone")] = 2,
+		[Texture.Find("bedrock")] = 2,
+	};
 
 	// For each face: which neighbour can hide it, then its corners,
 	// counter-clockwise from the bottom left (raylib doesn't draw clockwise ones)
@@ -32,21 +42,60 @@ public class Chunk {
 		this.startz = startz;
 	}
 
-	// Raylib's default shader, but it skips see-through pixels. Without it leaves hide what's behind them
+	// Raylib's default shader, but it also tells the fragment shader where in the world the pixel is
+	private const string VertexShader = @"#version 330
+in vec3 vertexPosition;
+in vec2 vertexTexCoord;
+in vec3 vertexNormal;
+in vec4 vertexColor;
+uniform mat4 mvp;
+out vec2 fragTexCoord;
+out vec4 fragColor;
+out vec3 position;
+flat out vec3 normal;
+void main() {
+	fragTexCoord = vertexTexCoord;
+	fragColor = vertexColor;
+	position = vertexPosition;
+	normal = vertexNormal;
+	gl_Position = mvp * vec4(vertexPosition, 1.0);
+}";
+
+	// Raylib's default shader with 2 changes:
+	// - it skips see-through pixels. Without it leaves hide what's behind them
+	// - like in Minecraft, some textures are turned or mirrored on every block, picked by its position, so they don't look repeated
 	private const string FragmentShader = @"#version 330
 in vec2 fragTexCoord;
 in vec4 fragColor;
+in vec3 position;
+flat in vec3 normal;
 uniform sampler2D texture0;
 uniform vec4 colDiffuse;
+uniform int variation; // see Variation in World.cs
 out vec4 finalColor;
 void main() {
-	finalColor = texture(texture0, fragTexCoord) * colDiffuse * fragColor;
+	vec2 uv = fragTexCoord;
+	if (variation != 0) {
+		uvec3 block = uvec3(ivec3(floor(position - normal * 0.5))); // half a block in, right on the face it would flicker
+		uint random = block.x * 73856093u ^ block.y * 19349663u ^ block.z * 83492791u;
+		random = (random ^ (random >> 16)) * 0x45d9f3bu;
+		random = (random ^ (random >> 16)) * 0x45d9f3bu;
+		random ^= random >> 16;
+		bool flat_face = abs(normal.y) > 0.5; // top or bottom
+		uv = fract(uv);
+		if (variation == 2 && (random & 4u) != 0u) uv.x = 1.0 - uv.x;
+		if (flat_face && (random & 1u) != 0u) uv = 1.0 - uv;
+		if (flat_face && variation == 1 && (random & 2u) != 0u) uv = vec2(uv.y, 1.0 - uv.x);
+		uv = clamp(uv, 0.001, 0.999); // exactly 1 would show the opposite edge
+	}
+	finalColor = texture(texture0, uv) * colDiffuse * fragColor;
 	if (finalColor.a < 0.1) discard;
 }";
 
 	public static void Init() {
 		material = Raylib.LoadMaterialDefault();
-		material.Shader = Raylib.LoadShaderFromMemory(null!, FragmentShader);
+		material.Shader = Raylib.LoadShaderFromMemory(VertexShader, FragmentShader);
+		variation_location = Raylib.GetShaderLocation(material.Shader, "variation");
 	}
 
 	// The same things as in Block.All, but indexed by any id so it's fast
@@ -165,10 +214,15 @@ void main() {
 			Mesh mesh = new Mesh(verts.Count, verts.Count / 3);
 			mesh.AllocVertices();
 			mesh.AllocTexCoords();
+			mesh.AllocNormals();
 			var positions = mesh.VerticesAs<Vector3>();
 			var uvs = mesh.TexCoordsAs<Vector2>();
-			for(int i = 0; i < verts.Count; i++)
+			var normals = mesh.NormalsAs<Vector3>();
+			for(int i = 0; i < verts.Count; i++) {
 				(positions[i], uvs[i]) = verts[i];
+				int first = i - i % 3; // of the triangle
+				normals[i] = Vector3.Normalize(Vector3.Cross(verts[first + 1].pos - verts[first].pos, verts[first + 2].pos - verts[first].pos));
+			}
 			Raylib.UploadMesh(ref mesh, false);
 			meshes[id] = mesh;
 		}
@@ -198,6 +252,7 @@ void main() {
 			unsafe {
 				material.Maps[(int)MaterialMapIndex.Diffuse].Texture = Texture.Map[id];
 			}
+			Raylib.SetShaderValue(material.Shader, variation_location, Variation.GetValueOrDefault(id), ShaderUniformDataType.Int);
 			Raylib.DrawMesh(mesh, material, Matrix4x4.Identity);
 		}
 	}
