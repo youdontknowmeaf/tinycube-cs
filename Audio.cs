@@ -13,7 +13,7 @@ public class Audio
 {
     // My old textures approach for now
     public static Sound[] Sfx = new Sound[3];
-    public static Music[] Playlist = new Music[3];
+    public static Music[] Playlist = Array.Empty<Music>(); // every file in the music folder
 
     public static float Volume = 0.4f;
     
@@ -30,33 +30,34 @@ public class Audio
     
     private static readonly (string name, string sha1)[] Music =
     {
-        ("key.whatevertheextensionis", "sha"),
-        ("oxygene.whatevertheextensionis", "sha"),
-    }
+        ("key.ogg", "cc1a80b6becfc6d6489c069f053d0a8adc71c339"), // music/nuance1.ogg
+        ("oxygene.ogg", "78152dc42b036e0de7616e6e669ce5a81d17f82a"), // music/nuance2.ogg
+    };
     
     // This function is AI slop but I checked it personally
-    private static void DownloadMissing() {
-        var missing = Classic.Where(s => !File.Exists($"sfx/{s.name}")).ToList();
+    private static void DownloadMissing(string folder, (string name, string sha1)[] files) {
+        var missing = files.Where(s => !File.Exists($"{folder}/{s.name}")).ToList();
         if (missing.Count == 0) return;
         try {
-            Console.WriteLine("[Audio] Downloading classic sounds from Mojang...");
+            Console.WriteLine($"[Audio] Downloading classic {folder} from Mojang...");
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
             foreach (var (name, sha1) in missing) {
                 byte[] data = http.GetByteArrayAsync($"https://resources.download.minecraft.net/{sha1[..2]}/{sha1}").GetAwaiter().GetResult();
                 if (!Convert.ToHexString(SHA1.HashData(data)).Equals(sha1, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException("downloaded file is not the one we expected");
-                Directory.CreateDirectory(Path.GetDirectoryName($"sfx/{name}")!);
-                File.WriteAllBytes($"sfx/{name}", data);
+                Directory.CreateDirectory(folder);
+                File.WriteAllBytes($"{folder}/{name}", data);
             }
         }
         catch (Exception ex) { // no internet etc. The game is just silent, will try again on next start
-            Console.Error.WriteLine($"[Audio] Failed to download sounds: {ex.Message}");
+            Console.Error.WriteLine($"[Audio] Failed to download {folder}: {ex.Message}");
         }
     }
 
     public static void Init()
     {
-        DownloadMissing();
+        DownloadMissing("sfx", Classic);
+        DownloadMissing("music", Music);
         
         Raylib.InitAudioDevice();
         
@@ -64,15 +65,18 @@ public class Audio
         Sfx[hit_block] = Raylib.LoadSound("sfx/break_block.ogg");
         Sfx[place_block] = Raylib.LoadSound("sfx/place_block.ogg");
         
-        Playlist[0] = Raylib.LoadMusicStream("music/key.whatevertheextensionis");
-        Playlist[1] = Raylib.LoadMusicStream("music/oxygene.whatevertheextensionis");
+        LoadPlaylist();
+    }
+
+    // Everything in the music folder that raylib can play, sorted by name
+    private static void LoadPlaylist()
+    {
+        if (!Raylib.IsAudioDeviceReady() || !Directory.Exists("music")) return;
         
-        foreach (Music track in Playlist)
-        {
-            Music t = track;
-            t.Looping = false;
-            Raylib.SetMusicVolume(t, Volume);
-        }
+        Playlist = Directory.GetFiles("music").Order().Select(Raylib.LoadMusicStream).Where(t => Raylib.IsMusicValid(t)).ToArray();
+        for (int i = 0; i < Playlist.Length; i++)
+            Playlist[i].Looping = false; // not in a foreach, that would only change a copy
+        UpdateSound();
     }
 
     public static void PlaySfx(int s)
@@ -89,20 +93,19 @@ public class Audio
         }
     }
     
-    private static int playlist_index = 0;
+    private static int playlist_index = -1; // nothing played yet
 
+    // Call it every frame. Starts the first track, then the next one when a track ends
     public static void PlayPlaylist()
     {
-        Music current = Playlist[playlist_index];
-        Raylib.UpdateMusicStream(current);
-
-        if (!current.Looping &&
-            Raylib.GetMusicTimePlayed(current) >= Raylib.GetMusicTimeLength(current) - 0.05f)
+        if (Playlist.Length == 0) return;
+        
+        if (playlist_index < 0 || !Raylib.IsMusicStreamPlaying(Playlist[playlist_index]))
         {
-            Raylib.StopMusicStream(current);
             playlist_index = (playlist_index + 1) % Playlist.Length;
             Raylib.PlayMusicStream(Playlist[playlist_index]);
         }
+        Raylib.UpdateMusicStream(Playlist[playlist_index]);
     }
 
     
