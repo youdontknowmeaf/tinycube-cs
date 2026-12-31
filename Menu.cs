@@ -109,7 +109,6 @@ public static class Menu {
 			if(ImGui.RadioButton("True", tmp_vsync)) tmp_vsync = true;
 			ImGui.SameLine();
 			if(ImGui.RadioButton("False", !tmp_vsync)) tmp_vsync = false;
-			ImGui.Separator();
 			ImGui.Text("Fullscreen");
 			if(ImGui.RadioButton("Fullscreen", tmp_fullscreen)) tmp_fullscreen = true;
 			ImGui.SameLine();
@@ -123,7 +122,7 @@ public static class Menu {
 			ImGui.Separator();
 			ImGui.Text("Music");
 			ImGui.Separator();
-			ImGui.SliderFloat("Volume", ref tmp_vol, 0.01f, 0.01f, "%.2f");
+			ImGui.SliderFloat("Volume", ref tmp_vol, 0.01f, 1.0f, "%.2f");
 			ImGui.Separator();
 			if (ImGui.Button("Save"))
 			{

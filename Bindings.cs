@@ -30,4 +30,6 @@ public static class Bindings
     public static KeyboardKey cheat_key = KeyboardKey.F3;
 
     public static KeyboardKey fullscreen = KeyboardKey.F11;
+    
+    public static KeyboardKey summon_mob = KeyboardKey.RightControl;
 }

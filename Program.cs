@@ -54,8 +54,10 @@ public static class Program {
 			Raylib.BeginDrawing();
 			Raylib.ClearBackground(Color.RayWhite);
 			if (!Menu.inventory_menu && !Menu.settings_menu) Player.Update();
-			Action.ScanKeyQOL();
+			Action.ScanEssentials();
 			Mob.Update();
+			Audio.UpdateSound();
+			Audio.PlayPlaylist();
 			Raylib.BeginMode3D(Player.Camera);
 			Mob.Draw();
 			WorldManage.DrawWorld();
@@ -74,7 +76,7 @@ public static class Program {
 		}
 
 		WorldManage.Unload();
-			Texture.Uninit();
+		Texture.Uninit();
 			Audio.Uninit();
 			Menu.Uninit();
 			Raylib.CloseWindow();

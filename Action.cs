@@ -76,11 +76,13 @@ public static bool ScanKeyMenu()
 	return Menu.inventory_menu;
 }
 
-public static void ScanKeyQOL() {
+public static void ScanEssentials() {
 	if(Raylib.IsKeyPressed(Bindings.fullscreen)) {
 		Settings.Fullscreen = !Settings.Fullscreen;
 		Settings.Apply();
 	}
+	if(Raylib.IsKeyPressed(Bindings.summon_mob))
+		Mob.InitMob((int)Player.Camera.Position.X, (int)Player.Camera.Position.Y, (int)Player.Camera.Position.Z);
 }
 
 public static bool ScanKeySettings()
