@@ -15,7 +15,7 @@ public class Audio
     public static Sound[] Sfx = new Sound[3];
     public static Music[] Playlist = Array.Empty<Music>(); // every file in the music folder
 
-    public static float Volume = 0.4f;
+    public static float Volume = Settings.music_volume;
     
     // Constants lol
     public static int hit_block = 0;
@@ -27,11 +27,16 @@ public class Audio
         ("break_block.ogg", "9c92f697142ae320584bf64c0d54381d59703528"), // dig/stone2.ogg
         ("place_block.ogg", "363545a76277e5e47538b2dd3a0d6aa4f7a87d34"), // dig/stone4.ogg
     };
-    
+
     private static readonly (string name, string sha1)[] Music =
     {
+<<<<<<< HEAD
         ("key.ogg", "cc1a80b6becfc6d6489c069f053d0a8adc71c339"), // music/nuance1.ogg
         ("oxygene.ogg", "78152dc42b036e0de7616e6e669ce5a81d17f82a"), // music/nuance2.ogg
+=======
+        ("key.whatevertheextensionis", "sha"),
+        ("oxygene.whatevertheextensionis", "sha"),
+>>>>>>> 7e45df4 (Added vol controls)
     };
     
     // This function is AI slop but I checked it personally
@@ -86,6 +91,8 @@ public class Audio
 
     public static void UpdateSound()
     {
+        Volume = Settings.music_volume;
+        
         foreach (Music track in Playlist)
         {
             Music t = track;

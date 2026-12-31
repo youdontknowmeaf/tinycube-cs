@@ -19,6 +19,8 @@ public static class Settings
     public static bool fps_limit { get; set; } = true;
     public static bool Gamemode { get; set; } = true; // true = creative, false = survival
     public static bool Cheats { get; set; } = false; // not saved
+
+    public static float music_volume { get; set; } = 0.4f;
     
     public static float tmp_fov { get; set; } = 45.0f;
 
@@ -61,6 +63,7 @@ public static class Settings
             tmp_fov = Math.Clamp(data.tmp_fov, min_fov, max_fov);
             Player.Fov = tmp_fov;
             Player.Camera.FovY = tmp_fov;
+            music_volume = Math.Clamp(music_volume, 0.0f, 1.0f);
         }
         catch (Exception ex)
         {
@@ -73,7 +76,7 @@ public static class Settings
         string path = GetSettingsPath();
         try
         {
-            var data = new SettingsData(Vsync, Fullscreen, FPS, tmp_fov, fps_limit, Gamemode);
+            var data = new SettingsData(Vsync, Fullscreen, FPS, tmp_fov, fps_limit, Gamemode, music_volume);
             string json = JsonSerializer.Serialize(data, json_options);
             File.WriteAllText(path, json);
         }
@@ -90,6 +93,7 @@ public static class Settings
         Raylib.SetTargetFPS(fps_limit ? FPS : 0); // 0 = no limit
         Player.Fov = tmp_fov;
         Player.Camera.FovY = tmp_fov;
+        Audio.Volume = music_volume;
     }
     
     public static void ToggleFullscreen()
@@ -121,5 +125,5 @@ public static class Settings
         Load();
     }
     
-    private record SettingsData(bool VSync = false, bool Fullscreen = false, int FPS = max_fps, [property: JsonPropertyName("tmp_FOV")] float tmp_fov = 45.0f, bool FpsLimit = true, bool Creative = true);
+    private record SettingsData(bool VSync = false, bool Fullscreen = false, int FPS = max_fps, [property: JsonPropertyName("tmp_FOV")] float tmp_fov = 45.0f, bool FpsLimit = true, bool Creative = true, float music_volume = 0.4f);
 }

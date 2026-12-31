@@ -12,7 +12,7 @@ using ImGuiNET;
 namespace tinycube;
 
 public static class Menu {
-	public static bool general_menu = false;
+	public static bool inventory_menu = false;
 	public static bool settings_menu = false;
 
 	private static int tmp_fps = Settings.FPS;
@@ -30,8 +30,27 @@ public static class Menu {
 		UpdateFontScale();
 		Raylib.DisableCursor();
 	}
+
+	private static bool show_credits = false;
+	public static void CreditsUpdate()
+	{
+		rlImGui.Begin();
+		if (ImGui.Begin("Credits"))
+		{
+			ImGui.Text("Credits:");
+			ImGui.Separator();
+			ImGui.Text($"Version: {Info.Version}");
+			ImGui.Text($"Devs: {Info.Devs}");
+			ImGui.Text($"Github: {Info.Github}");
+			ImGui.Text($"Additional link: {Info.Link}");
+			ImGui.Text($"License: {Info.License}");
+
+			if (ImGui.Button("Quit")) show_credits = false;
+		} ImGui.End();
+		rlImGui.End();
+	}
 	
-	public static void GeneralMenuUpdate() {
+	public static void CreativeMenuUpdate() {
 		UpdateFontScale();
 		rlImGui.Begin();
 		if (ImGui.Begin($"{Info.Name} Menu")) {
@@ -40,12 +59,7 @@ public static class Menu {
 			for(int id = 0; id < Block.All.Length; id++)
 				ImGui.RadioButton(Block.All[id].Name, ref Texture.current_block, id);
 			ImGui.Separator();
-			ImGui.Text("Debug:");
-			ImGui.Text($"Version: {Info.Version}");
-			ImGui.Text($"Devs: {Info.Devs}");
-			ImGui.Text($"Github: {Info.Github}");
-			ImGui.Text($"Additional link: {Info.Link}");
-			ImGui.Text($"License: {Info.License}");
+			if (ImGui.Button("Credits")) show_credits = true;
 		} ImGui.End();
 		rlImGui.End();
 	}
@@ -71,7 +85,8 @@ public static class Menu {
 			Helper.GetFontSize(),
 			Color.Black);
 	}
-	
+
+	private static float tmp_vol = Audio.Volume;
 	public static void SettingsMenuUpdate()
 	{
 		UpdateFontScale();
@@ -106,6 +121,10 @@ public static class Menu {
 			if(ImGui.RadioButton("Capped", fps_limit)) fps_limit = true;
 			if(fps_limit) ImGui.DragInt("FPS", ref tmp_fps, 1f, 1, Settings.max_fps);
 			ImGui.Separator();
+			ImGui.Text("Music");
+			ImGui.Separator();
+			ImGui.SliderFloat("Volume", ref tmp_vol, 0.01f, 0.01f, "%.2f");
+			ImGui.Separator();
 			if (ImGui.Button("Save"))
 			{
 				Settings.Vsync = tmp_vsync;
@@ -113,6 +132,7 @@ public static class Menu {
 				Settings.FPS = tmp_fps;
 				Settings.fps_limit = fps_limit;
 				Settings.tmp_fov = tmp_fov;
+				Settings.music_volume = tmp_vol;
 				Settings.Save();
 			}
 			ImGui.SameLine();
@@ -123,6 +143,7 @@ public static class Menu {
 				Settings.FPS = tmp_fps;
 				Settings.fps_limit = fps_limit;
 				Settings.tmp_fov = tmp_fov;
+				Settings.music_volume = tmp_vol;
 				Settings.Apply();
 			} } ImGui.End();
 		rlImGui.End();
@@ -226,6 +247,21 @@ public static class Menu {
 		}
 		ImGui.End();
 		rlImGui.End();
+	}
+
+	public static void UiUpdate()
+	{
+		if(show_credits) CreditsUpdate();
+		if (settings_menu) SettingsMenuUpdate();
+		if (inventory_menu)
+		{
+			if (Settings.Gamemode || Settings.Cheats) CreativeMenuUpdate();
+			else SurvivalMenuUpdate();
+		}
+		
+		
+		inventory_menu = Action.ScanKeyMenu();
+		settings_menu = Action.ScanKeySettings();
 	}
 
 	private static void UpdateFontScale() {

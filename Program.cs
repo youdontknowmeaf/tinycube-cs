@@ -53,10 +53,8 @@ public static class Program {
 		{
 			Raylib.BeginDrawing();
 			Raylib.ClearBackground(Color.RayWhite);
-			if (!Menu.general_menu && !Menu.settings_menu) Player.Update();
+			if (!Menu.inventory_menu && !Menu.settings_menu) Player.Update();
 			Action.ScanKeyQOL();
-			Menu.general_menu = Action.ScanKeyMenu();
-			Menu.settings_menu = Action.ScanKeySettings();
 			Mob.Update();
 			Raylib.BeginMode3D(Player.Camera);
 			Mob.Draw();
@@ -68,14 +66,8 @@ public static class Program {
 				(int)huj.X - Texture.Crosshair.Width / 2,
 				(int)huj.Y - Texture.Crosshair.Height / 2,
 				Color.White);
-
-			if (Menu.general_menu)
-			{
-				if (Settings.Gamemode || Settings.Cheats) Menu.GeneralMenuUpdate();
-				else Menu.SurvivalMenuUpdate();
-			}
-
-			if (Menu.settings_menu) Menu.SettingsMenuUpdate();
+			
+			Menu.UiUpdate();
 
 			Menu.OverlayUpdate();
 			Raylib.EndDrawing();
