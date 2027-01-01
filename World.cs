@@ -92,9 +92,16 @@ void main() {
 	if (finalColor.a < 0.1) discard;
 }";
 
+	// Browsers have a bit different GLSL, only the first line has to change
+	private static string ForPlatform(string shader) {
+		return Helper.is_web_assembly
+			? shader.Replace("#version 330", "#version 300 es\nprecision highp float;\nprecision highp int;")
+			: shader;
+	}
+
 	public static void Init() {
 		material = Raylib.LoadMaterialDefault();
-		material.Shader = Raylib.LoadShaderFromMemory(VertexShader, FragmentShader);
+		material.Shader = Raylib.LoadShaderFromMemory(ForPlatform(VertexShader), ForPlatform(FragmentShader));
 		variation_location = Raylib.GetShaderLocation(material.Shader, "variation");
 	}
 

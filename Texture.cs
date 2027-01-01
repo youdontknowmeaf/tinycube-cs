@@ -61,6 +61,18 @@ public static class Texture {
 		return (byte)i;
 	}
 
+	// Browsers can't wait for a download inside of Init, so the web version calls this before it
+	private static byte[]? jar_data;
+	public static async Task DownloadJar() {
+		try {
+			using var http = new HttpClient();
+			jar_data = await http.GetByteArrayAsync(jar_url);
+		}
+		catch (Exception ex) {
+			Console.Error.WriteLine($"[Texture] Failed to download textures: {ex.Message}");
+		}
+	}
+
 	// Gets textures that are missing from txt, never touches the ones that are already there
 	private static void DownloadMissing() {
 		var missing = Classic.Where(t => !File.Exists(PathOf(t.name))).ToList();
@@ -68,7 +80,7 @@ public static class Texture {
 		try {
 			Console.WriteLine("[Texture] Downloading classic textures from Mojang...");
 			using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-			byte[] data = http.GetByteArrayAsync(jar_url).GetAwaiter().GetResult();
+			byte[] data = jar_data ?? http.GetByteArrayAsync(jar_url).GetAwaiter().GetResult();
 			if (Convert.ToHexString(SHA1.HashData(data)) != jar_sha1)
 				throw new InvalidDataException("downloaded file is not the one we expected");
 

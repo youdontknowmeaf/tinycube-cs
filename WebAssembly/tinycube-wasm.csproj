@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <RootNamespace>tinycube</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <StartupObject>tinycube.WebAssembly.WasmProgram</StartupObject>
+    <WasmBuildNative>true</WasmBuildNative>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- settings.json and world.json are saved with reflection, trimming would break that -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- Have to be the versions that ImGui.NET and Raylib-cs were made for -->
+    <CimguiTag>1.91.6dock</CimguiTag>
+    <RaylibTag>6.0</RaylibTag>
+    <CimguiDir>$(MSBuildProjectDirectory)/obj/cimgui-$(CimguiTag)</CimguiDir>
+    <RaylibDir>$(MSBuildProjectDirectory)/obj/raylib-$(RaylibTag)</RaylibDir>
+    <!-- WebGL 2, so the browser can use the same shader as the desktop -->
+    <EmccExtraLDFlags>$(EmccExtraLDFlags) -sUSE_GLFW=3 -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH=1 "-I$(CimguiDir)" "-I$(RaylibDir)/src"</EmccExtraLDFlags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../*.cs" Exclude="../Program.cs" />
+    <TrimmerRootAssembly Include="$(AssemblyName)" />
+    <NativeFileReference Include="cimgui.cpp;raylib.c" />
+    <PackageReference Include="ImGui.NET" Version="1.91.6.1" />
+    <PackageReference Include="Raylib-cs" Version="8.1.0" />
+    <PackageReference Include="rlImGui-cs" Version="3.2.0" />
+  </ItemGroup>
+
+  <!-- ImGui.NET has no browser version of its native library and the one in Raylib-cs doesn't fit .NET, so we compile both -->
+  <Target Name="GetNativeSources" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <Clone>git clone -q -c advice.detachedHead=false --depth 1</Clone>
+    </PropertyGroup>
+    <Exec Condition="!Exists('$(CimguiDir)')" Command="$(Clone) --branch $(CimguiTag) --recurse-submodules --shallow-submodules https://github.com/cimgui/cimgui &quot;$(CimguiDir)&quot;" />
+    <Exec Condition="!Exists('$(RaylibDir)')" Command="$(Clone) --branch $(RaylibTag) https://github.com/raysan5/raylib &quot;$(RaylibDir)&quot;" />
+    <ItemGroup>
+      <NativeFileReference Remove="@(NativeFileReference)" Condition="'%(Filename)%(Extension)' == 'raylib.a'" />
+    </ItemGroup>
+  </Target>
+
+</Project>
