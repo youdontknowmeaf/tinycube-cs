@@ -90,7 +90,7 @@ public static class Settings
     {
         ToggleFullscreen();
         ToggleVSync();
-        Raylib.SetTargetFPS(fps_limit ? FPS : 0); // 0 = no limit
+        Raylib.SetTargetFPS(!Helper.is_web_assembly && fps_limit ? FPS : 0); // 0 = no limit
         Player.Fov = tmp_fov;
         Player.Camera.FovY = tmp_fov;
         Audio.Volume = music_volume;

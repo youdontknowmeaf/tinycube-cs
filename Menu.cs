@@ -34,6 +34,7 @@ public static class Menu {
 	private static bool show_credits = false;
 	public static void CreditsUpdate()
 	{
+		UpdateFontScale();
 		rlImGui.Begin();
 		if (ImGui.Begin("Credits"))
 		{
@@ -250,9 +251,9 @@ public static class Menu {
 
 	public static void UiUpdate()
 	{
-		if(show_credits) CreditsUpdate();
-		if (settings_menu) SettingsMenuUpdate();
-		if (inventory_menu)
+		if (show_credits) CreditsUpdate();
+		else if (settings_menu) SettingsMenuUpdate();
+		else if (inventory_menu)
 		{
 			if (Settings.Gamemode || Settings.Cheats) CreativeMenuUpdate();
 			else SurvivalMenuUpdate();

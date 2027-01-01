@@ -92,9 +92,37 @@ void main() {
 	if (finalColor.a < 0.1) discard;
 }";
 
+	// GLSL ES 1.00 (WebGL 1.0) equivalents for WebAssembly
+	private const string VertexShaderWeb = @"#version 100
+attribute vec3 vertexPosition;
+attribute vec2 vertexTexCoord;
+attribute vec4 vertexColor;
+uniform mat4 mvp;
+varying vec2 fragTexCoord;
+varying vec4 fragColor;
+void main() {
+	fragTexCoord = vertexTexCoord;
+	fragColor = vertexColor;
+	gl_Position = mvp * vec4(vertexPosition, 1.0);
+}";
+
+	private const string FragmentShaderWeb = @"#version 100
+precision mediump float;
+varying vec2 fragTexCoord;
+varying vec4 fragColor;
+uniform sampler2D texture0;
+uniform vec4 colDiffuse;
+void main() {
+	vec4 texelColor = texture2D(texture0, fragTexCoord);
+	if (texelColor.a < 0.1) discard;
+	gl_FragColor = texelColor * colDiffuse * fragColor;
+}";
+
 	public static void Init() {
 		material = Raylib.LoadMaterialDefault();
-		material.Shader = Raylib.LoadShaderFromMemory(VertexShader, FragmentShader);
+		material.Shader = Helper.is_web_assembly
+			? Raylib.LoadShaderFromMemory(VertexShaderWeb, FragmentShaderWeb)
+			: Raylib.LoadShaderFromMemory(VertexShader, FragmentShader);
 		variation_location = Raylib.GetShaderLocation(material.Shader, "variation");
 	}
 
@@ -252,7 +280,8 @@ void main() {
 			unsafe {
 				material.Maps[(int)MaterialMapIndex.Diffuse].Texture = Texture.Map[id];
 			}
-			Raylib.SetShaderValue(material.Shader, variation_location, Variation.GetValueOrDefault(id), ShaderUniformDataType.Int);
+			if (variation_location >= 0)
+				Raylib.SetShaderValue(material.Shader, variation_location, Variation.GetValueOrDefault(id), ShaderUniformDataType.Int);
 			Raylib.DrawMesh(mesh, material, Matrix4x4.Identity);
 		}
 	}
