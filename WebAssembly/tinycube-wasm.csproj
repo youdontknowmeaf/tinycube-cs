@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>tinycube</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <StartupObject>tinycube.WebAssembly.WasmProgram</StartupObject>
+    <WasmBuildNative>true</WasmBuildNative>
+    <WasmAllowUndefinedSymbols>true</WasmAllowUndefinedSymbols>
+    <!-- Raylib-cs 8.1.0 ships raylib.a compiled with a newer Emscripten whose target_features
+         flags are unknown to .NET 8's bundled wasm-opt; skip wasm-opt at link/strip time. -->
+    <EmccLinkOptimizationFlag>-O0</EmccLinkOptimizationFlag>
+    <WasmNativeStrip>false</WasmNativeStrip>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="ProgramWasm.cs" />
+    <Compile Include="../*.cs" Exclude="../Program.cs" />
+    <PackageReference Include="ImGui.NET" Version="1.91.6.1" />
+    <PackageReference Include="ImGui.NET.SourceBuild" Version="1.91.6" />
+    <PackageReference Include="Raylib-cs" Version="8.1.0" />
+    <PackageReference Include="rlImGui-cs" Version="3.2.0" />
+  </ItemGroup>
+
+</Project>
