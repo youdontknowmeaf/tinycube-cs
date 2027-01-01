@@ -20,6 +20,14 @@ Expect a lot of changes if you decide to use it.
 - Run: ``dotnet run`` and it should automatically install all depencencies and run it
 (Tested on: Ubuntu 26, Windows 11)
 
+# Web version
+The game also runs in the browser (WebAssembly, WebGL 2). Everything for it is in the `WebAssembly` folder.
+- Install .NET SDK 10 and git, then run: ``dotnet workload install wasm-tools``
+- Run: ``dotnet publish -c Release WebAssembly/tinycube-wasm.csproj`` (the first time it also downloads raylib and ImGui and compiles them)
+- Put `WebAssembly/bin/Release/net10.0/publish/wwwroot` on any web server. Opening index.html straight from the disk won't work
+
+No sounds or music there (Mojang's server doesn't let other websites download them), and settings are gone after you close the page.
+
 # Explaining the engine
 The engine works by wrapping Raylib's functions into helpers and adding things like texture management by myself so I don't want to call it just a wrapper.
 - **World gen** > Makes hills out of perlin noise: stone with dirt and grass on top (or snow if it is high enough), lakes with sand around them, ores, gravel and lava in the stone, trees and bedrock on the bottom. It's all in WorldGen.cs, world.json changes how it looks (see below).
