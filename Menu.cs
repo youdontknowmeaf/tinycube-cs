@@ -8,6 +8,7 @@ ImGui graphical menus, functions, etc.
 using Raylib_cs;
 using rlImGui_cs;
 using ImGuiNET;
+using System;
 
 namespace tinycube;
 
@@ -81,7 +82,10 @@ public static class Menu {
 		                $"FPS: {Raylib.GetFPS()} {(Settings.Vsync ? "/ VSync ON" : $"/ {(!Settings.fps_limit ? "Unlimited" : Settings.FPS)}")}\n" +
 		                $"Menus: 'O' - blocks select, 'P' - Settings\n" +
 		                $"Gamemode: {(Settings.Gamemode ? "Creative" : "Survival")}\n" +
-		                $"{(Settings.Cheats ? "Cheats activated\n" : "")}",
+		                $"{(Settings.Cheats ? "Cheats activated\n" : "")}" +
+		                $"{$"System: {Helper.GetOS()}"}" +
+		                $"{(Helper.is_web_assembly ? (Lolcat.GHikwh782hh ? "No sounds? No bitches? >:-)\nEsc free your cursor (cuh)\n" : "ESC to free cursor\n") : "")}"
+			,
 			10, 10, 
 			Helper.GetFontSize(),
 			Color.Black);

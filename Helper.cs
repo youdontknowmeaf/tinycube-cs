@@ -26,5 +26,21 @@ public static class Helper
 	{
 		return (int)(Math.Min(Raylib.GetScreenWidth(), Raylib.GetScreenHeight()) * 0.03f);
 	}
+
+	public static string GetOS()
+	{
+		if (OperatingSystem.IsAndroid())     return "Android"; // It needs to be before linux check
+		if (OperatingSystem.IsMacCatalyst()) return "MacCatalyst"; // Needs to be before MacOS
+		if (OperatingSystem.IsIOS())         return "iOS";         // Same as above
+		if (OperatingSystem.IsTvOS())        return "tvOS";
+		if (OperatingSystem.IsWatchOS())     return "watchOS";
+		if (OperatingSystem.IsMacOS())       return "macOS";
+		if (OperatingSystem.IsLinux())       return "Linux";
+		if (OperatingSystem.IsWindows())     return "Windows";
+		if (OperatingSystem.IsBrowser())     return "Browser";
+		if (OperatingSystem.IsWasi())        return "WASI";
+
+		return $"{(Lolcat.GHikwh782hh ? "What the fuck?" : "Unknown")}"; // fuck you.
+	}
 }
 

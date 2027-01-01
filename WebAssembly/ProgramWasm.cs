@@ -1,6 +1,6 @@
 /*
 Owner: Hekate_
-Written by: Hekate_ (98%)
+Written by: Hekate_ (Gemini)
 Desc:
 Example BUT for wasm
 */
